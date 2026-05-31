@@ -69,20 +69,20 @@ switch ($route) {
         if ($method === 'POST') importStudentsCSV();
         break;
 
-    case 'absences':
-        requireAuth();
-        if ($method === 'GET' && !$id)  getAbsences();
-        if ($method === 'GET' && $id)   getStudentAbsences($id);
-        if ($method === 'POST')         recordAbsences();
-        if ($method === 'PUT' && $id)   justifyAbsence($id);
-        break;
+        case 'absences':
+            requireAuth();
+            if ($method === 'GET' && !$id)  getAbsences();
+            if ($method === 'GET' && $id)   getStudentAbsences($id);
+            if ($method === 'POST')         recordAbsences();
+            if ($method === 'PUT' && $id)   justifyAbsence($id);
+            break;
 
-    case 'sessions':
-        requireAuth();
-        if ($method === 'GET' && !$id)  getSessions();
-        if ($method === 'GET' && $id)   getSession($id);
-        if ($method === 'POST')         createSession();
-        break;
+            case 'sessions':
+                requireAuth();
+                if ($method === 'GET' && !$id)  getSessions();
+                if ($method === 'GET' && $id)   getSession($id);
+                if ($method === 'POST' && !$id) createSession();
+                break;
 
         case 'stats':
             requireAuth();

@@ -73,9 +73,9 @@ function getAlerts() {
          WHERE ss.state != 'normal'
          ORDER BY ss.state DESC"
     );
-    echo json_encode(['success' => true, 'data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    echo json_encode(['success' => true, 'data' => array_values($rows ?: [])]);
 }
-
 // ============================================================
 // ╔══════════════════════════════════════════════════════════╗
 // ║        FONCTIONS DASHBOARD — appelées par index.php      ║

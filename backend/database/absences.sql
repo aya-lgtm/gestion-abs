@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost:8889
--- Généré le : dim. 31 mai 2026 à 09:55
+-- Généré le : dim. 31 mai 2026 à 16:46
 -- Version du serveur : 8.0.40
 -- Version de PHP : 8.3.14
 
@@ -124,6 +124,14 @@ CREATE TABLE `sessions` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `group_id` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Déchargement des données de la table `sessions`
+--
+
+INSERT INTO `sessions` (`id`, `subject_id`, `professor_id`, `filiere_id`, `session_date`, `start_time`, `end_time`, `is_call_done`, `created_at`, `group_id`) VALUES
+(1, 6, 10, 1, '2026-06-01', '09:00:00', '12:00:00', 0, '2026-05-31 16:13:00', NULL),
+(2, 23, 10, 1, '2026-05-31', '16:00:00', '18:00:00', 0, '2026-05-31 16:40:05', NULL);
 
 -- --------------------------------------------------------
 
@@ -387,7 +395,7 @@ ALTER TABLE `groups`
 -- AUTO_INCREMENT pour la table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT pour la table `students`

@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HEM — Gestion des Séances</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#4361EE;--blue-d:#3451d1;--blue-bg:#EEF2FF;
+  --green:#2DC653;--green-bg:#EDFBF1;
+  --orange:#FF6B2B;--orange-bg:#FFF0EA;
+  --purple:#9B5DE5;--purple-bg:#F3EBFF;
+  --red:#F72585;--red-bg:#FEE8F2;
+  --sw:210px;--th:64px;
+  --txt:#1a1a2e;--muted:#8892a4;--brd:#E8EDF5;--bg:#F4F6FB;
+  --radius:14px;--shadow:0 2px 12px rgba(67,97,238,.08);
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh;font-size:13px;overflow-x:hidden}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;backdrop-filter:blur(2px)}
+#ov.show{display:block}
+.hbg{display:none;position:fixed;top:13px;left:14px;z-index:200;background:#fff;border:1px solid var(--brd);border-radius:9px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,.12)}
+.hbg svg{width:18px;height:18px;stroke:var(--blue);stroke-width:2;fill:none}
+
+/* SIDEBAR */
+.sb{width:var(--sw);background:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;border-right:1px solid var(--brd);transition:transform .25s ease}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.logo-w{display:flex;align-items:center;gap:10px}
+.logo-box{width:42px;height:42px;border:1.5px solid #dde3f4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;overflow:hidden}
+.logo-box img{width:100%;height:100%;object-fit:contain;padding:3px}
+.logo-hem{font-size:19px;font-weight:900;color:var(--blue);letter-spacing:-1px;line-height:1}
+.logo-bs{font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:1px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:12px;color:#5a6478;cursor:pointer;transition:all .15s;text-decoration:none;border-radius:10px;margin:2px 10px}
+.ni-l{display:flex;align-items:center;gap:10px}
+.ni:hover{background:#F5F7FF;color:var(--blue)}
+.ni.active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 3px 12px rgba(67,97,238,.3)}
+.ni.active svg{stroke:#fff}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.ni-chev{width:10px;height:10px;flex-shrink:0;opacity:.45}
+.ni-badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:700;flex-shrink:0}
+.sb-bot{padding:14px 16px;border-top:1px solid var(--brd);flex-shrink:0}
+.sb-illus{text-align:center;padding:4px 0 6px}
+.sb-school{text-align:center;font-size:12px;font-weight:700;color:var(--txt)}
+.sb-school-sub{text-align:center;font-size:10px;color:var(--muted);margin-bottom:2px}
+.sb-ver{text-align:center;font-size:10px;color:#c0c8d4;margin-bottom:8px}
+.logout{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px;color:var(--red);cursor:pointer;border-radius:8px;transition:background .15s;font-weight:500}
+.logout:hover{background:var(--red-bg)}
+.logout svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* TOPBAR */
+.top{background:#fff;border-bottom:1px solid var(--brd);padding:0 24px;display:flex;align-items:center;height:var(--th);position:sticky;top:0;z-index:50;gap:12px}
+.top-brand-title{font-size:20px;font-weight:800;color:var(--txt);letter-spacing:-.5px}
+.top-brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.top-search{flex:1;max-width:340px;margin-left:auto}
+.top-search-wrap{position:relative}
+.top-search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;pointer-events:none}
+.top-search-wrap input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--brd);border-radius:22px;font-size:12px;font-family:'Poppins',sans-serif;color:var(--txt);background:#F8FAFF;outline:none;transition:border-color .2s}
+.top-search-wrap input:focus{border-color:var(--blue);background:#fff}
+.top-search-wrap input::placeholder{color:var(--muted)}
+.top-r{display:flex;align-items:center;gap:14px;margin-left:16px;flex-shrink:0}
+.top-bell{position:relative;cursor:pointer}
+.top-bell svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2}
+.top-bell-badge{position:absolute;top:-3px;right:-4px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.top-date{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);border:1px solid var(--brd);border-radius:8px;padding:5px 10px;background:#F8FAFF}
+.top-date svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2}
+.top-divider{width:1px;height:30px;background:var(--brd)}
+.top-user{display:flex;align-items:center;gap:10px;cursor:pointer}
+.top-av{width:38px;height:38px;border-radius:50%;border:2px solid var(--brd);flex-shrink:0;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.top-user-info strong{display:block;font-size:12.5px;font-weight:700;color:var(--txt)}
+.top-user-info span{font-size:10px;color:var(--muted)}
+.top-caret{color:var(--muted);font-size:10px}
+
+/* CONTENT */
+.cnt{padding:20px;display:flex;flex-direction:column;gap:16px}
+
+/* PAGE HEADER */
+.page-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-hd-l h1{font-size:22px;font-weight:800;color:var(--txt);letter-spacing:-.5px}
+.page-hd-l p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.page-hd-r{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Poppins',sans-serif;transition:all .15s}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 3px 12px rgba(67,97,238,.3)}
+.btn-primary:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--txt);border:1px solid var(--brd)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.btn-red{background:var(--red);color:#fff;}
+.btn-red:hover{background:#d4136e;}
+
+/* STATS STRIP */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.strip-card{background:#fff;border-radius:12px;border:1px solid var(--brd);padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.strip-ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.strip-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
+.strip-lbl{font-size:10.5px;color:var(--muted);font-weight:500}
+.strip-val{font-size:22px;font-weight:800;color:var(--txt);line-height:1.1}
+.strip-sub{font-size:10px;font-weight:600;margin-top:2px}
+
+/* FILTERS */
+.filters{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.filter-search{position:relative;flex:2;min-width:200px}
+.filter-search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:2;pointer-events:none}
+.filter-search input{width:100%;padding:7px 10px 7px 30px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;color:var(--txt);background:#F8FAFF;outline:none;transition:border-color .2s}
+.filter-search input:focus{border-color:var(--blue);background:#fff}
+.filter-search input::placeholder{color:var(--muted)}
+.filter-grp{display:flex;align-items:center;gap:8px}
+.filter-grp label{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.filter-sel{padding:7px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;color:var(--txt);background:#F8FAFF;outline:none;cursor:pointer}
+.filter-sel:focus{border-color:var(--blue)}
+
+/* CARD & TABLE */
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);overflow:hidden;box-shadow:var(--shadow)}
+.ch{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.ct{font-size:13px;font-weight:700;color:var(--txt)}
+
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--brd);font-size:10px;text-transform:uppercase;letter-spacing:.4px;background:#FAFBFF;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #f4f6fd;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-orange{background:var(--orange-bg);color:var(--orange)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-gray{background:#F4F6FB;color:var(--muted)}
+
+.act-btns{display:flex;gap:6px}
+.act-btn{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--brd);background:#fff;transition:all .15s}
+.act-btn svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2}
+.act-btn:hover.edit-s{background:var(--orange-bg);border-color:var(--orange)}
+.act-btn:hover.edit-s svg{stroke:var(--orange)}
+.act-btn:hover.del-s{background:var(--red-bg);border-color:var(--red)}
+.act-btn:hover.del-s svg{stroke:var(--red)}
+.act-btn:hover.view-s{background:var(--blue-bg);border-color:var(--blue)}
+.act-btn:hover.view-s svg{stroke:var(--blue)}
+
+/* PAGINATION */
+.pag{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--brd);font-size:11px;color:var(--muted)}
+.pag-btns{display:flex;gap:4px}
+.pag-btn{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--brd);background:#fff;font-size:11px;font-weight:600;color:var(--txt);transition:all .15s}
+.pag-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.pag-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pag-btn svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.5}
+
+/* EMPTY */
+.empty{padding:48px 20px;text-align:center}
+.empty svg{width:48px;height:48px;stroke:#c8d0e0;fill:none;stroke-width:1.5;margin-bottom:12px}
+.empty-t{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:6px}
+.empty-s{font-size:12px;color:var(--muted)}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;backdrop-filter:blur(3px);align-items:center;justify-content:center}
+.modal-ov.show{display:flex}
+.modal{background:#fff;border-radius:18px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-hd{padding:20px 24px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.modal-hd h2{font-size:16px;font-weight:800;color:var(--txt)}
+.modal-close{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--brd);transition:all .15s}
+.modal-close:hover{background:var(--red-bg);border-color:var(--red)}
+.modal-close svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.modal-close:hover svg{stroke:var(--red)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--brd);display:flex;justify-content:flex-end;gap:10px}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:600;color:var(--txt)}
+.fg input,.fg select{padding:9px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;color:var(--txt);background:#F8FAFF;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:var(--blue);background:#fff}
+.fg input::placeholder{color:var(--muted)}
+.form-section{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;grid-column:1/-1;padding-top:6px;border-top:1px solid var(--brd);margin-top:4px}
+.form-section:first-child{border-top:none;padding-top:0;margin-top:0}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:12px 18px;border-radius:12px;font-size:12px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:500;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke-width:2.5}
+.toast.success{background:#1a3a2a}.toast.success svg{stroke:var(--green)}
+.toast.error{background:#3a1a1a}.toast.error svg{stroke:var(--red)}
+
+/* CALENDAR VIEW */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--brd)}
+.cal-nav-title{font-size:14px;font-weight:700;color:var(--txt)}
+.cal-nav-btns{display:flex;gap:6px}
+.cal-nav-btn{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--brd);background:#fff;transition:all .15s}
+.cal-nav-btn:hover{background:var(--blue-bg);border-color:var(--blue)}
+.cal-nav-btn svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2.5}
+.cal-nav-btn:hover svg{stroke:var(--blue)}
+
+/* VIEW TOGGLE */
+.view-toggle{display:flex;border:1px solid var(--brd);border-radius:8px;overflow:hidden}
+.view-btn{padding:6px 12px;cursor:pointer;background:#fff;border:none;font-size:11px;font-weight:600;color:var(--muted);font-family:'Poppins',sans-serif;transition:all .15s;display:flex;align-items:center;gap:5px}
+.view-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.view-btn.active{background:var(--blue-bg);color:var(--blue)}
+
+@media(max-width:899px){
+  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
+  .main{margin-left:0}.top{padding-left:60px}
+  .strip{grid-template-columns:repeat(2,1fr)}
+  table th:nth-child(4),table td:nth-child(4),
+  table th:nth-child(5),table td:nth-child(5){display:none}
+}
+@media(max-width:599px){.strip{grid-template-columns:repeat(2,1fr)}.cnt{padding:12px}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<button class="hbg" id="hbg"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+<div id="ov"></div>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="logo-w">
+      <div class="logo-box">
+        <img src="logo-hem.png" alt="HEM" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;">
+          <span style="font-size:13px;font-weight:900;color:var(--blue);letter-spacing:-1px">HEM</span>
+          <div style="height:2px;width:70%;background:var(--orange);border-radius:1px;margin-top:2px"></div>
+        </div>
+      </div>
+      <div><div class="logo-hem">HEM</div><div class="logo-bs">BUSINESS SCHOOL</div></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <a class="ni" href="admin-dashboard.html"><div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tableau de bord</div></a>
+    <a class="ni" href="user-management.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employés</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="student-management.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Étudiants</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="filieres-modules.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Filières &amp; Matières</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni active" href="seances.html"><div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Séances</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="abscences.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Absences</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="statistiques.html"><div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistiques</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="#"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</div><div class="ni-badge">8</div></a>
+    <a class="ni" href="#"><div class="ni-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Paramètres</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="#"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Rapports</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="#"><div class="ni-l"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Logs d'activité</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="#"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Sauvegardes</div></a>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-illus">
+      <svg width="80" height="60" viewBox="0 0 92 72" fill="none">
+        <rect x="10" y="48" width="50" height="8" rx="3" fill="#4361EE" opacity=".15"/>
+        <rect x="12" y="41" width="46" height="9" rx="3" fill="#4361EE" opacity=".25"/>
+        <rect x="14" y="33" width="42" height="10" rx="3" fill="#4361EE" opacity=".4"/>
+        <polygon points="46,8 22,20 46,26 70,20" fill="#1a1a2e"/>
+        <rect x="39" y="12" width="14" height="10" rx="2" fill="#2DC653"/>
+        <rect x="69" y="20" width="2" height="10" fill="#1a1a2e"/>
+        <circle cx="70" cy="31" r="2.5" fill="#FF6B2B"/>
+        <ellipse cx="75" cy="55" rx="7" ry="11" fill="#2DC653" opacity=".45" transform="rotate(-12 75 55)"/>
+        <ellipse cx="81" cy="51" rx="5" ry="9" fill="#2DC653" opacity=".65" transform="rotate(8 81 51)"/>
+        <rect x="75" y="58" width="4" height="11" rx="2" fill="#8B6B3D"/>
+      </svg>
+    </div>
+    <div class="sb-school">HEM Business School</div>
+    <div class="sb-school-sub">Système d'administration</div>
+    <div class="sb-ver">Version 2.0.0</div>
+    <div class="logout" onclick="handleLogout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Se déconnecter
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="top">
+    <div>
+      <div class="top-brand-title">Gestion des Séances</div>
+      <div class="top-brand-sub">Planification et assignation des séances aux professeurs</div>
+    </div>
+    <div class="top-search">
+      <div class="top-search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearch" placeholder="Rechercher une séance...">
+      </div>
+    </div>
+    <div class="top-r">
+      <div class="top-bell"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="top-bell-badge">8</div></div>
+      <div class="top-divider"></div>
+      <div class="top-date"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="topDate"></span></div>
+      <div class="top-divider"></div>
+      <div class="top-user">
+        <div class="top-av"><span id="uInit">AP</span></div>
+        <div class="top-user-info"><strong id="uName">Admin Principal</strong><span id="uRole">Super Administrateur</span></div>
+        <span class="top-caret">▾</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cnt">
+
+    <!-- PAGE HEADER -->
+    <div class="page-hd">
+      <div class="page-hd-l">
+        <h1>Séances</h1>
+        <p id="totalLabel">Chargement...</p>
+      </div>
+      <div class="page-hd-r">
+        <button class="btn btn-primary" onclick="openAddModal()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Planifier une séance
+        </button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="strip">
+      <div class="strip-card">
+        <div class="strip-ico" style="background:var(--blue-bg)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div><div class="strip-lbl">Séances aujourd'hui</div><div class="strip-val" id="sAujourd">—</div><div class="strip-sub" style="color:var(--blue)">planifiées</div></div>
+      </div>
+      <div class="strip-card">
+        <div class="strip-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+        <div><div class="strip-lbl">Appels non faits</div><div class="strip-val" id="sNonFaits">—</div><div class="strip-sub" style="color:var(--orange)">aujourd'hui</div></div>
+      </div>
+      <div class="strip-card">
+        <div class="strip-ico" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div><div class="strip-lbl">Appels faits</div><div class="strip-val" id="sFaits">—</div><div class="strip-sub" style="color:var(--green)">aujourd'hui</div></div>
+      </div>
+      <div class="strip-card">
+        <div class="strip-ico" style="background:var(--purple-bg)"><svg style="stroke:var(--purple)" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+        <div><div class="strip-lbl">Total ce mois</div><div class="strip-val" id="sMois">—</div><div class="strip-sub" style="color:var(--purple)">séances planifiées</div></div>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <div class="filter-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Rechercher matière, professeur, filière...">
+      </div>
+      <div class="filter-grp">
+        <label>Date</label>
+        <input type="date" id="filterDate" class="filter-sel">
+      </div>
+      <div class="filter-grp">
+        <label>Professeur</label>
+        <select id="filterProf" class="filter-sel"><option value="">Tous</option></select>
+      </div>
+      <div class="filter-grp">
+        <label>Filière</label>
+        <select id="filterFiliere" class="filter-sel"><option value="">Toutes</option></select>
+      </div>
+      <div class="filter-grp">
+        <label>Statut</label>
+        <select id="filterStatut" class="filter-sel">
+          <option value="">Tous</option>
+          <option value="1">Appel fait</option>
+          <option value="0">Appel non fait</option>
+        </select>
+      </div>
+      <button class="btn btn-outline" style="padding:7px 12px;font-size:11px" onclick="resetFilters()">Réinitialiser</button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Liste des séances</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="view-toggle">
+            <button class="view-btn active" id="btnList" onclick="setView('list')">
+              <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              Liste
+            </button>
+            <button class="view-btn" id="btnDay" onclick="setView('day')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Jour
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIST VIEW -->
+      <div id="listView" style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Matière</th>
+            <th>Professeur</th>
+            <th>Filière</th>
+            <th>Date</th>
+            <th>Horaire</th>
+            <th>Statut appel</th>
+            <th>Actions</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- DAY VIEW -->
+      <div id="dayView" style="display:none">
+        <div class="cal-nav">
+          <div class="cal-nav-title" id="dayTitle">—</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="cal-nav-btns">
+              <div class="cal-nav-btn" onclick="changeDay(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+              <div class="cal-nav-btn" onclick="changeDay(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+            </div>
+            <button class="btn btn-outline" style="padding:5px 12px;font-size:11px" onclick="goToday()">Aujourd'hui</button>
+          </div>
+        </div>
+        <div id="dayContainer" style="padding:16px;display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <div class="pag">
+        <span id="pagInfo">—</span>
+        <div class="pag-btns" id="pagBtns"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ MODAL PLANIFIER / MODIFIER ══ -->
+<div class="modal-ov" id="modalForm">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="modalTitle">Planifier une séance</h2>
+      <div class="modal-close" onclick="closeModal('modalForm')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="form-section">Cours</div>
+        <div class="fg" style="grid-column:1/-1">
+          <label>Matière *</label>
+          <select id="fSubject"><option value="">Sélectionner...</option></select>
+        </div>
+        <div class="fg" style="grid-column:1/-1">
+          <label>Filière *</label>
+          <select id="fFiliere"><option value="">Sélectionner...</option></select>
+        </div>
+        <div class="form-section">Assignation</div>
+        <div class="fg" style="grid-column:1/-1">
+          <label>Professeur *</label>
+          <select id="fProfessor"><option value="">Sélectionner...</option></select>
+        </div>
+        <div class="form-section">Horaire</div>
+        <div class="fg" style="grid-column:1/-1">
+          <label>Date *</label>
+          <input type="date" id="fDate">
+        </div>
+        <div class="fg">
+          <label>Heure début *</label>
+          <input type="time" id="fStart">
+        </div>
+        <div class="fg">
+          <label>Heure fin *</label>
+          <input type="time" id="fEnd">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalForm')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveSession()">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg id="toastIco" viewBox="0 0 24 24"></svg><span id="toastMsg"></span></div>
+
+<script>
+const API      = 'http://localhost:8888/absence-management-app/backend/api/index.php?route=';
+const PER_PAGE = 20;
+
+let allSessions  = [];
+let filtered     = [];
+let professors   = [];
+let filieres     = [];
+let subjects     = [];
+let currentPage  = 1;
+let currentView  = 'list';
+let currentDay   = new Date();
+
+/* ── AUTH ── */
+function getToken(){ return localStorage.getItem('token')||sessionStorage.getItem('token')||''; }
+async function apiFetch(route, options={}){
+  const token = getToken();
+  const url   = API+route+'&token='+encodeURIComponent(token);
+  const res   = await fetch(url,{...options,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json',...(options.headers||{})}});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  return res.json();
+}
+
+/* ── INIT ── */
+function initUser(){
+  try{
+    const u=JSON.parse(localStorage.getItem('user')||sessionStorage.getItem('user')||'{}');
+    if(u.first_name){
+      document.getElementById('uName').textContent=u.first_name+' '+u.last_name;
+      document.getElementById('uRole').textContent=u.role==='admin'?'Super Administrateur':u.role;
+      document.getElementById('uInit').textContent=(u.first_name[0]+u.last_name[0]).toUpperCase();
+    }
+  }catch(e){}
+}
+function setDate(){
+  document.getElementById('topDate').textContent=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+}
+
+/* ── LOAD ── */
+async function loadAll(){
+  await Promise.all([loadSessions(), loadProfessors(), loadFilieres(), loadSubjects()]);
+  renderStats();
+  applyFilters();
+}
+
+async function loadSessions(){
+  try{
+    const d = await apiFetch('sessions');
+    allSessions = Array.isArray(d)?d:(d.data||[]);
+  }catch(e){ allSessions=[]; showToast('Erreur chargement séances','error'); }
+}
+
+async function loadProfessors(){
+  try{
+    const d = await apiFetch('users');
+    const all = Array.isArray(d)?d:(d.data||d.users||[]);
+    professors = all.filter(u=>u.role==='professor'&&u.is_active==1);
+    const sel = document.getElementById('filterProf');
+    const selF= document.getElementById('fProfessor');
+    professors.forEach(p=>{
+      sel.innerHTML  += `<option value="${p.id}">${p.first_name} ${p.last_name}</option>`;
+      selF.innerHTML += `<option value="${p.id}">${p.first_name} ${p.last_name}</option>`;
+    });
+  }catch(e){ professors=[]; }
+}
+
+async function loadFilieres(){
+  try{
+    const d = await apiFetch('filieres');
+    filieres = Array.isArray(d)?d:(d.data||[]);
+    const sel = document.getElementById('filterFiliere');
+    const selF= document.getElementById('fFiliere');
+    filieres.forEach(f=>{
+      sel.innerHTML  += `<option value="${f.id}">${f.name}</option>`;
+      selF.innerHTML += `<option value="${f.id}">${f.name}</option>`;
+    });
+  }catch(e){ filieres=[]; }
+}
+
+async function loadSubjects(){
+  try{
+    const d = await apiFetch('subjects');
+    subjects = Array.isArray(d)?d:(d.data||[]);
+    const sel = document.getElementById('fSubject');
+    subjects.forEach(s=>{
+      sel.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    });
+  }catch(e){ subjects=[]; }
+}
+
+/* ── STATS ── */
+function renderStats(){
+  const today = new Date().toISOString().split('T')[0];
+  const todaySessions = allSessions.filter(s=>s.session_date===today);
+  const faits    = todaySessions.filter(s=>s.has_absences==1||s.is_call_done==1).length;
+  const nonFaits = todaySessions.length - faits;
+  const month    = new Date().toISOString().slice(0,7);
+  const moisCount= allSessions.filter(s=>s.session_date&&s.session_date.startsWith(month)).length;
+
+  document.getElementById('sAujourd').textContent  = todaySessions.length;
+  document.getElementById('sNonFaits').textContent = nonFaits;
+  document.getElementById('sFaits').textContent    = faits;
+  document.getElementById('sMois').textContent     = moisCount;
+  document.getElementById('totalLabel').textContent= allSessions.length+' séance'+(allSessions.length>1?'s':'')+' au total';
+}
+
+/* ── FILTERS ── */
+function applyFilters(){
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const date    = document.getElementById('filterDate').value;
+  const prof    = document.getElementById('filterProf').value;
+  const filiere = document.getElementById('filterFiliere').value;
+  const statut  = document.getElementById('filterStatut').value;
+
+  filtered = allSessions.filter(s=>{
+    const matchS = !search||
+      (s.subject_name||'').toLowerCase().includes(search)||
+      (s.professor_name||'').toLowerCase().includes(search)||
+      (s.filiere_name||'').toLowerCase().includes(search);
+    const matchD  = !date    || s.session_date===date;
+    const matchP  = !prof    || String(s.professor_id)===prof;
+    const matchF  = !filiere || String(s.filiere_id)===filiere;
+    const matchSt = statut==='' || String(s.is_call_done||s.has_absences||0)===statut;
+    return matchS&&matchD&&matchP&&matchF&&matchSt;
+  });
+
+  filtered.sort((a,b)=>new Date(b.session_date+' '+b.start_time)-new Date(a.session_date+' '+a.start_time));
+
+  currentPage=1;
+  if(currentView==='list') renderTable();
+  else renderDayView();
+}
+
+function resetFilters(){
+  document.getElementById('searchInput').value='';
+  document.getElementById('filterDate').value='';
+  document.getElementById('filterProf').value='';
+  document.getElementById('filterFiliere').value='';
+  document.getElementById('filterStatut').value='';
+  applyFilters();
+}
+
+/* ── RENDER TABLE ── */
+function renderTable(){
+  const start = (currentPage-1)*PER_PAGE;
+  const page  = filtered.slice(start,start+PER_PAGE);
+  const tbody = document.getElementById('tbody');
+
+  if(!page.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <div class="empty-t">Aucune séance trouvée</div>
+      <div class="empty-s">Planifiez une séance en cliquant sur le bouton ci-dessus</div>
+    </div></td></tr>`;
+    renderPagination();
+    return;
+  }
+
+  tbody.innerHTML = page.map(s=>{
+    const appelFait = s.is_call_done==1||s.has_absences==1;
+    const today     = new Date().toISOString().split('T')[0];
+    const isPast    = s.session_date < today;
+    const isToday   = s.session_date === today;
+
+    let dateBadge = '';
+    if(isToday) dateBadge = '<span class="badge badge-blue" style="margin-left:6px;font-size:9px">Aujourd\'hui</span>';
+
+    return `<tr>
+      <td>
+        <div style="font-weight:600;font-size:12px;color:var(--txt)">${s.subject_name||'—'}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px">${s.filiere_name||'—'}</div>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;flex-shrink:0">
+            ${getInitials(s.professor_name||'??')}
+          </div>
+          <span style="font-size:11.5px;font-weight:600;color:var(--txt)">${s.professor_name||'—'}</span>
+        </div>
+      </td>
+      <td style="font-size:11px;color:var(--muted)">${s.filiere_name||'—'}</td>
+      <td>
+        <span style="font-size:11.5px;color:var(--txt)">${s.session_date?new Date(s.session_date).toLocaleDateString('fr-FR'):'—'}</span>
+        ${dateBadge}
+      </td>
+      <td style="font-size:11.5px;font-weight:600;color:var(--txt)">${s.start_time||'—'} – ${s.end_time||'—'}</td>
+      <td>
+        ${appelFait
+          ? '<span class="badge badge-green">✓ Appel fait</span>'
+          : isPast
+            ? '<span class="badge badge-red">⚠ Non fait</span>'
+            : '<span class="badge badge-orange">En attente</span>'}
+      </td>
+      <td>
+        <div class="act-btns">
+          <div class="act-btn edit-s" onclick="editSession(${s.id})" title="Modifier">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+          <div class="act-btn del-s" onclick="deleteSession(${s.id})" title="Supprimer">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4h6v2"/></svg>
+          </div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  renderPagination();
+}
+
+/* ── DAY VIEW ── */
+function renderDayView(){
+  const dayStr = currentDay.toISOString().split('T')[0];
+  document.getElementById('dayTitle').textContent =
+    currentDay.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const daySessions = allSessions
+    .filter(s=>s.session_date===dayStr)
+    .sort((a,b)=>a.start_time>b.start_time?1:-1);
+
+  const container = document.getElementById('dayContainer');
+  if(!daySessions.length){
+    container.innerHTML=`<div class="empty">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <div class="empty-t">Aucune séance ce jour</div>
+      <div class="empty-s">Planifiez une séance pour cette date</div>
+    </div>`;
+    return;
+  }
+
+  const colors = ['var(--blue)','var(--green)','var(--orange)','var(--purple)','var(--red)'];
+  container.innerHTML = daySessions.map((s,i)=>{
+    const appelFait = s.is_call_done==1||s.has_absences==1;
+    const color = colors[i%colors.length];
+    return `<div style="background:#fff;border-radius:12px;border:1px solid var(--brd);padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);border-left:4px solid ${color}">
+      <div style="text-align:center;min-width:70px">
+        <div style="font-size:16px;font-weight:800;color:${color}">${s.start_time||'—'}</div>
+        <div style="font-size:10px;color:var(--muted)">${s.end_time||'—'}</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:13px;color:var(--txt)">${s.subject_name||'—'}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">
+          ${s.professor_name||'—'} · ${s.filiere_name||'—'}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        ${appelFait
+          ? '<span class="badge badge-green">✓ Appel fait</span>'
+          : '<span class="badge badge-orange">En attente</span>'}
+        <div class="act-btns">
+          <div class="act-btn edit-s" onclick="editSession(${s.id})">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+          <div class="act-btn del-s" onclick="deleteSession(${s.id})">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function changeDay(n){
+  currentDay.setDate(currentDay.getDate()+n);
+  renderDayView();
+}
+function goToday(){
+  currentDay = new Date();
+  renderDayView();
+}
+
+/* ── VIEW TOGGLE ── */
+function setView(v){
+  currentView = v;
+  document.getElementById('listView').style.display = v==='list'?'':'none';
+  document.getElementById('dayView').style.display  = v==='day' ?'':'none';
+  document.getElementById('pagBtns').style.display  = v==='list'?'':'none';
+  document.getElementById('btnList').classList.toggle('active',v==='list');
+  document.getElementById('btnDay').classList.toggle('active', v==='day');
+  if(v==='day') renderDayView();
+  else renderTable();
+}
+
+/* ── PAGINATION ── */
+function renderPagination(){
+  const total = filtered.length;
+  const pages = Math.ceil(total/PER_PAGE);
+  const start = (currentPage-1)*PER_PAGE+1;
+  const end   = Math.min(currentPage*PER_PAGE,total);
+
+  document.getElementById('pagInfo').textContent = total
+    ? `${start}–${end} sur ${total} séance${total>1?'s':''}`
+    : 'Aucun résultat';
+
+  const btns = document.getElementById('pagBtns');
+  btns.innerHTML='';
+  const prev=document.createElement('div'); prev.className='pag-btn';
+  prev.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`;
+  prev.onclick=()=>{if(currentPage>1){currentPage--;renderTable();}};
+  btns.appendChild(prev);
+
+  for(let i=1;i<=pages;i++){
+    const b=document.createElement('div');
+    b.className='pag-btn'+(i===currentPage?' active':'');
+    b.textContent=i;
+    b.onclick=((p)=>()=>{currentPage=p;renderTable();})(i);
+    btns.appendChild(b);
+  }
+
+  const next=document.createElement('div'); next.className='pag-btn';
+  next.innerHTML=`<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
+  next.onclick=()=>{if(currentPage<pages){currentPage++;renderTable();}};
+  btns.appendChild(next);
+}
+
+/* ── MODALS ── */
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function openAddModal(){
+  document.getElementById('modalTitle').textContent = 'Planifier une séance';
+  document.getElementById('editId').value    = '';
+  document.getElementById('fSubject').value  = '';
+  document.getElementById('fFiliere').value  = '';
+  document.getElementById('fProfessor').value= '';
+  document.getElementById('fDate').value     = new Date().toISOString().split('T')[0];
+  document.getElementById('fStart').value    = '';
+  document.getElementById('fEnd').value      = '';
+  openModal('modalForm');
+}
+
+function editSession(id){
+  const s = allSessions.find(s=>s.id==id);
+  if(!s) return;
+  document.getElementById('modalTitle').textContent = 'Modifier la séance';
+  document.getElementById('editId').value    = s.id;
+  document.getElementById('fSubject').value  = s.subject_id  || '';
+  document.getElementById('fFiliere').value  = s.filiere_id  || '';
+  document.getElementById('fProfessor').value= s.professor_id|| '';
+  document.getElementById('fDate').value     = s.session_date|| '';
+  document.getElementById('fStart').value    = s.start_time  || '';
+  document.getElementById('fEnd').value      = s.end_time    || '';
+  openModal('modalForm');
+}
+
+/* ── SAVE ── */
+async function saveSession(){
+  const id = document.getElementById('editId').value;
+  const payload = {
+    subject_id:   document.getElementById('fSubject').value,
+    filiere_id:   document.getElementById('fFiliere').value,
+    professor_id: document.getElementById('fProfessor').value,
+    session_date: document.getElementById('fDate').value,
+    start_time:   document.getElementById('fStart').value,
+    end_time:     document.getElementById('fEnd').value,
+  };
+
+  if(!payload.subject_id||!payload.filiere_id||!payload.professor_id||!payload.session_date||!payload.start_time||!payload.end_time){
+    showToast('Veuillez remplir tous les champs','error'); return;
+  }
+
+  try{
+    if(id){
+      await apiFetch('sessions&id='+id,{method:'PUT',body:JSON.stringify(payload)});
+      showToast('Séance modifiée avec succès','success');
+    }else{
+      await apiFetch('sessions',{method:'POST',body:JSON.stringify(payload)});
+      showToast('Séance planifiée avec succès','success');
+    }
+    closeModal('modalForm');
+    await loadSessions();
+    renderStats();
+    applyFilters();
+  }catch(e){ showToast('Erreur : '+e.message,'error'); }
+}
+
+/* ── DELETE ── */
+async function deleteSession(id){
+  if(!confirm('Supprimer cette séance ?\nLes absences enregistrées seront aussi supprimées.')) return;
+  try{
+    await apiFetch('sessions&id='+id,{method:'DELETE'});
+    showToast('Séance supprimée','success');
+    await loadSessions();
+    renderStats();
+    applyFilters();
+  }catch(e){ showToast('Erreur suppression : '+e.message,'error'); }
+}
+
+/* ── UTILS ── */
+function getInitials(name){
+  const p=(name||'??').split(' ');
+  return ((p[0]||'?')[0]+(p[1]||'?')[0]).toUpperCase();
+}
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastIco').innerHTML=type==='success'
+    ?'<polyline points="20 6 9 17 4 12"/>'
+    :'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  t.className='toast '+type; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ── HAMBURGER ── */
+const hbg=document.getElementById('hbg'),sb=document.getElementById('sb'),ov=document.getElementById('ov');
+hbg.addEventListener('click',()=>{sb.classList.add('open');ov.classList.add('show');});
+ov.addEventListener('click',()=>{sb.classList.remove('open');ov.classList.remove('show');});
+
+function handleLogout(){
+  if(confirm('Voulez-vous vous déconnecter ?')){
+    ['token','user'].forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);});
+    window.location.href='login.html';
+  }
+}
+
+/* ── EVENTS ── */
+document.getElementById('searchInput').addEventListener('input',applyFilters);
+document.getElementById('filterDate').addEventListener('change',applyFilters);
+document.getElementById('filterProf').addEventListener('change',applyFilters);
+document.getElementById('filterFiliere').addEventListener('change',applyFilters);
+document.getElementById('filterStatut').addEventListener('change',applyFilters);
+document.getElementById('globalSearch').addEventListener('input',function(){
+  document.getElementById('searchInput').value=this.value; applyFilters();
+});
+document.querySelectorAll('.modal-ov').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');});
+});
+
+/* ── START ── */
+initUser();
+setDate();
+loadAll();
+</script>
+</body>
+</html>

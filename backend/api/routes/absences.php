@@ -139,8 +139,18 @@ function updateStudentState($student_id, $subject_id, $db) {
 function justifyAbsence($id) {
     $data = json_decode(file_get_contents('php://input'), true);
     $db   = getDB();
-    $db->prepare('UPDATE absences SET is_justified=1, justification=? WHERE id=?')
-       ->execute([$data['justification'] ?? '', $id]);
+    $stmt = $db->prepare(
+        'UPDATE absences SET 
+         is_justified = 1,
+         justification = ?,
+         recorded_by = ?
+         WHERE id = ?'
+    );
+    $stmt->execute([
+        $data['justification'] ?? null,
+        $data['recorded_by']   ?? null,
+        $id
+    ]);
     echo json_encode(['success' => true]);
 }
 

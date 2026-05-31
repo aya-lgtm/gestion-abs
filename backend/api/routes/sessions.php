@@ -1,8 +1,4 @@
 <?php
-// ============================================================
-// ROUTES SÉANCES
-// ============================================================
-
 function getSessions() {
     $db = getDB();
     $where = ['1=1']; $params = [];
@@ -13,8 +9,12 @@ function getSessions() {
 
     $sql = "SELECT se.*,
                 sub.name AS subject_name,
+                sub.volume_horaire AS hours_total,
                 CONCAT(u.first_name, ' ', u.last_name) AS professor_name,
-                f.name AS filiere_name
+                f.name AS filiere_name,
+                CASE WHEN EXISTS (
+                    SELECT 1 FROM absences a WHERE a.session_id = se.id
+                ) THEN 1 ELSE 0 END AS has_absences
             FROM sessions se
             JOIN subjects sub ON se.subject_id = sub.id
             JOIN users u ON se.professor_id = u.id
@@ -29,17 +29,24 @@ function getSessions() {
 
 function getSession($id) {
     $db   = getDB();
-    $stmt = $db->prepare("SELECT * FROM sessions WHERE id = ?");
+    $stmt = $db->prepare("SELECT se.*, sub.name AS subject_name, f.name AS filiere_name,
+                          CONCAT(u.first_name,' ',u.last_name) AS professor_name
+                          FROM sessions se
+                          JOIN subjects sub ON se.subject_id = sub.id
+                          JOIN filieres f ON se.filiere_id = f.id
+                          JOIN users u ON se.professor_id = u.id
+                          WHERE se.id = ?");
     $stmt->execute([$id]);
     $session = $stmt->fetch();
     if (!$session) { http_response_code(404); echo json_encode(['error' => 'Séance non trouvée']); return; }
 
-    // Récupérer aussi la liste des étudiants avec leurs absences pour cette séance
     $stmt2 = $db->prepare(
         "SELECT s.id, s.first_name, s.last_name, s.code_apogee,
                 COALESCE(a.is_absent, 0) AS is_absent,
                 COALESCE(a.delay_minutes, 0) AS delay_minutes,
-                COALESCE(a.is_justified, 0) AS is_justified
+                COALESCE(a.is_justified, 0) AS is_justified,
+                (SELECT COUNT(*) FROM absences a2
+                 WHERE a2.student_id = s.id AND a2.is_absent = 1) AS absence_count
          FROM students s
          LEFT JOIN absences a ON s.id = a.student_id AND a.session_id = ?
          WHERE s.filiere_id = ? AND s.is_active = 1
@@ -75,3 +82,4 @@ function createSession() {
     http_response_code(201);
     echo json_encode(['success' => true, 'id' => $db->lastInsertId()]);
 }
+
