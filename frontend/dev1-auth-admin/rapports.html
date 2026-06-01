@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HEM — Rapports</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#F4F6FB;color:#1a1a2e;display:flex;min-height:100vh}
+:root{
+  --blue:#4361EE;--purple:#9B5DE5;--pink:#F72585;--orange:#FF6B2B;
+  --green:#2DC653;--red:#E63946;
+  --txt:#1a1a2e;--muted:#8892a4;--brd:#E8EDF5;--bg:#F4F6FB;--wh:#fff;
+}
+
+/* SIDEBAR */
+.sb{width:220px;min-height:100vh;background:#fff;border-right:1px solid var(--brd);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--brd)}
+.sb-logo .hem{font-size:22px;font-weight:900;background:linear-gradient(135deg,#4361EE,#9B5DE5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sb-logo .sub{font-size:9.5px;color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase;margin-top:1px}
+.sb-nav{padding:14px 10px;flex:1;overflow-y:auto}
+.nav-section{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;padding:8px 10px 4px}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;cursor:pointer;text-decoration:none;color:var(--txt);margin-bottom:2px;transition:background .15s}
+.ni:hover{background:#F4F6FB}
+.ni.active{background:linear-gradient(135deg,#EEF2FF,#F3EBFF);color:var(--blue)}
+.ni.active .ni-l svg{stroke:var(--blue)}
+.ni-l{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500}
+.ni-l svg{width:16px;height:16px;stroke:var(--muted);stroke-width:1.8;fill:none;flex-shrink:0}
+.ni.active .ni-l{color:var(--blue)}
+.ni-r{font-size:9px;background:#EEF2FF;color:var(--blue);padding:2px 6px;border-radius:10px;font-weight:600}
+
+/* TOPBAR */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.tb{background:#fff;border-bottom:1px solid var(--brd);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-title{font-size:16px;font-weight:700;color:var(--txt)}
+.tb-title span{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-bell{position:relative;width:36px;height:36px;border-radius:10px;background:#F4F6FB;border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tb-bell svg{width:18px;height:18px;stroke:var(--muted);stroke-width:1.8;fill:none}
+.tb-bell .badge{position:absolute;top:-4px;right:-4px;background:var(--pink);color:#fff;font-size:8px;font-weight:800;padding:1px 4px;border-radius:8px;min-width:16px;text-align:center}
+.tb-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#4361EE,#9B5DE5);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
+
+/* CONTENT */
+.content{padding:24px 28px;flex:1}
+
+/* STATS CARDS */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:#fff;border:1px solid var(--brd);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:4px 0 0 4px}
+.card.blue::before{background:var(--blue)}
+.card.purple::before{background:var(--purple)}
+.card.pink::before{background:var(--pink)}
+.card.orange::before{background:var(--orange)}
+.card-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.card-val{font-size:28px;font-weight:800;color:var(--txt);line-height:1}
+.card-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.card-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.card-icon svg{width:20px;height:20px;stroke-width:1.8;fill:none}
+.card.blue .card-icon{background:#EEF2FF} .card.blue .card-icon svg{stroke:var(--blue)}
+.card.purple .card-icon{background:#F3EBFF} .card.purple .card-icon svg{stroke:var(--purple)}
+.card.pink .card-icon{background:#FEE8F2} .card.pink .card-icon svg{stroke:var(--pink)}
+.card.orange .card-icon{background:#FFF0EA} .card.orange .card-icon svg{stroke:var(--orange)}
+
+/* PANELS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:#fff;border:1px solid var(--brd);border-radius:14px;overflow:hidden}
+.panel-hd{padding:16px 20px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.panel-hd h3{font-size:13px;font-weight:700;color:var(--txt)}
+.panel-body{padding:20px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-outline{background:#fff;color:var(--blue);border:1px solid var(--brd)}
+.btn-success{background:#EDFBF1;color:var(--green)}
+.btn-danger{background:#FEE8F2;color:var(--pink)}
+.btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* FILTER BAR */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filter-bar select,.filter-bar input{padding:8px 12px;border:1px solid var(--brd);border-radius:8px;font-size:11px;color:var(--txt);background:#fff;font-family:inherit;outline:none}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--blue)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead tr{border-bottom:2px solid var(--brd)}
+thead th{padding:10px 14px;text-align:left;font-weight:600;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px;background:#FAFBFF}
+tbody tr{border-bottom:1px solid var(--brd);transition:background .1s}
+tbody tr:hover{background:#FAFBFF}
+tbody td{padding:12px 14px;color:var(--txt)}
+tbody tr:last-child{border-bottom:none}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700}
+.badge-red{background:#FEE8F2;color:var(--pink)}
+.badge-orange{background:#FFF0EA;color:var(--orange)}
+.badge-green{background:#EDFBF1;color:var(--green)}
+.badge-blue{background:#EEF2FF;color:var(--blue)}
+.badge-purple{background:#F3EBFF;color:var(--purple)}
+
+/* RAPPORT CARDS */
+.rapport-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.rapport-card{background:#fff;border:1px solid var(--brd);border-radius:12px;padding:18px;cursor:pointer;transition:box-shadow .2s,border-color .2s}
+.rapport-card:hover{box-shadow:0 4px 20px rgba(67,97,238,.1);border-color:#4361EE}
+.rc-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.rc-icon svg{width:22px;height:22px;stroke-width:1.8;fill:none}
+.rc-title{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:4px}
+.rc-desc{font-size:10.5px;color:var(--muted);line-height:1.5}
+.rc-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--brd)}
+.rc-date{font-size:9.5px;color:var(--muted)}
+.rc-btn{font-size:9.5px;font-weight:600;color:var(--blue);cursor:pointer;background:none;border:none;font-family:inherit}
+
+/* PROGRESS BAR */
+.prog-bar{background:#EEF2FF;border-radius:4px;height:6px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#4361EE,#9B5DE5)}
+
+/* LOADER */
+#loader{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--muted);font-size:12px}
+.spinner{width:20px;height:20px;border:2px solid var(--brd);border-top:2px solid var(--blue);border-radius:50%;animation:spin .6s linear infinite;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="hem">HEM</div>
+    <div class="sub">Engineering School</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">Principal</div>
+    <a class="ni" href="admin-dashboard.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tableau de bord</div>
+    </a>
+    <a class="ni" href="student-management.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Étudiants</div>
+    </a>
+    <a class="ni" href="user-management.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Utilisateurs</div>
+    </a>
+    <a class="ni" href="filieres-modules.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Filières & Matières</div>
+    </a>
+    <div class="nav-section">Suivi</div>
+    <a class="ni" href="statistiques.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistiques</div>
+    </a>
+    <a class="ni active" href="rapports.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Rapports</div>
+    </a>
+    <a class="ni" href="notifications.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</div>
+      <span class="ni-r" id="notifBadge">0</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="tb">
+    <div>
+      <div class="tb-title">Rapports <span>/ Génération & Export</span></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-bell">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="badge" id="bellBadge">0</span>
+      </div>
+      <div class="tb-avatar">A</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- STATS CARDS -->
+    <div class="cards">
+      <div class="card blue">
+        <div class="card-label">Rapports générés</div>
+        <div class="card-val" id="vRapports">0</div>
+        <div class="card-sub">Ce mois-ci</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      </div>
+      <div class="card purple">
+        <div class="card-label">Étudiants suivis</div>
+        <div class="card-val" id="vEtudiants">0</div>
+        <div class="card-sub">Total actifs</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      </div>
+      <div class="card pink">
+        <div class="card-label">Alertes critiques</div>
+        <div class="card-val" id="vAlertes">0</div>
+        <div class="card-sub">Redoublants + Échecs</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      </div>
+      <div class="card orange">
+        <div class="card-label">Absences totales</div>
+        <div class="card-val" id="vAbsences">0</div>
+        <div class="card-sub">Toutes matières</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      </div>
+    </div>
+
+    <!-- TYPES DE RAPPORTS -->
+    <div class="panel" style="margin-bottom:20px">
+      <div class="panel-hd">
+        <h3>📋 Générer un rapport</h3>
+      </div>
+      <div class="panel-body">
+        <div class="rapport-grid">
+
+          <div class="rapport-card" onclick="genererRapport('absences')">
+            <div class="rc-icon" style="background:#FEE8F2"><svg viewBox="0 0 24 24" style="stroke:#F72585"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="16" x2="15" y2="16"/></svg></div>
+            <div class="rc-title">Rapport des absences</div>
+            <div class="rc-desc">Liste complète des absences par étudiant, matière et période avec statut de justification.</div>
+            <div class="rc-footer">
+              <span class="rc-date">Données en temps réel</span>
+              <button class="rc-btn">Générer →</button>
+            </div>
+          </div>
+
+          <div class="rapport-card" onclick="genererRapport('etats')">
+            <div class="rc-icon" style="background:#FFF0EA"><svg viewBox="0 0 24 24" style="stroke:#FF6B2B"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div class="rc-title">Rapport des états</div>
+            <div class="rc-desc">Étudiants en avertissement, échec ou redoublant avec les règles métier appliquées.</div>
+            <div class="rc-footer">
+              <span class="rc-date">Règles HEM 2025/2026</span>
+              <button class="rc-btn">Générer →</button>
+            </div>
+          </div>
+
+          <div class="rapport-card" onclick="genererRapport('progression')">
+            <div class="rc-icon" style="background:#EEF2FF"><svg viewBox="0 0 24 24" style="stroke:#4361EE"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <div class="rc-title">Rapport de progression</div>
+            <div class="rc-desc">Avancement des séances par matière et filière, taux de complétion et absences moyennes.</div>
+            <div class="rc-footer">
+              <span class="rc-date">Par semestre</span>
+              <button class="rc-btn">Générer →</button>
+            </div>
+          </div>
+
+          <div class="rapport-card" onclick="genererRapport('etudiant')">
+            <div class="rc-icon" style="background:#F3EBFF"><svg viewBox="0 0 24 24" style="stroke:#9B5DE5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div class="rc-title">Rapport par étudiant</div>
+            <div class="rc-desc">Fiche individuelle détaillée : absences par matière, état global, rattrapages disponibles.</div>
+            <div class="rc-footer">
+              <span class="rc-date">Individuel</span>
+              <button class="rc-btn">Générer →</button>
+            </div>
+          </div>
+
+          <div class="rapport-card" onclick="genererRapport('filiere')">
+            <div class="rc-icon" style="background:#EDFBF1"><svg viewBox="0 0 24 24" style="stroke:#2DC653"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+            <div class="rc-title">Rapport par filière</div>
+            <div class="rc-desc">Vue d'ensemble par filière : taux d'absence moyen, nombre d'alertes, progression séances.</div>
+            <div class="rc-footer">
+              <span class="rc-date">Par filière</span>
+              <button class="rc-btn">Générer →</button>
+            </div>
+          </div>
+
+          <div class="rapport-card" onclick="genererRapport('complet')">
+            <div class="rc-icon" style="background:#f4f6fb"><svg viewBox="0 0 24 24" style="stroke:#8892a4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+            <div class="rc-title">Rapport complet</div>
+            <div class="rc-desc">Synthèse globale de toutes les données : absences, états, progression, alertes et statistiques.</div>
+            <div class="rc-footer">
+              <span class="rc-date">Export global</span>
+              <button class="rc-btn">Générer →</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ZONE RAPPORT GENERÉ -->
+    <div class="panel" id="rapportPanel" style="display:none;margin-bottom:20px">
+      <div class="panel-hd">
+        <h3 id="rapportTitre">Rapport</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-success" onclick="exportCSV()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exporter CSV
+          </button>
+          <button class="btn btn-outline" onclick="imprimerRapport()">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimer
+          </button>
+          <button class="btn btn-outline" onclick="fermerRapport()" style="color:var(--muted)">✕ Fermer</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <!-- Filtres -->
+        <div class="filter-bar" id="filtresPanel">
+          <select id="filtreFiliere" onchange="filtrerRapport()">
+            <option value="">Toutes les filières</option>
+          </select>
+          <select id="filtreEtat" onchange="filtrerRapport()">
+            <option value="">Tous les états</option>
+            <option value="warning_1">Avertissement 1</option>
+            <option value="warning_2">Avertissement 2</option>
+            <option value="failed">Échec</option>
+            <option value="redoublant">Redoublant</option>
+            <option value="normal">Normal</option>
+          </select>
+          <input type="date" id="filtreDate" onchange="filtrerRapport()" placeholder="Date début"/>
+        </div>
+        <div id="loader" style="display:none"><div class="spinner"></div>Chargement des données...</div>
+        <div class="tbl-wrap">
+          <table id="rapportTable">
+            <thead id="rapportThead"></thead>
+            <tbody id="rapportTbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:10.5px;color:var(--muted)" id="rapportCount">0 résultats</span>
+          <span style="font-size:10px;color:var(--muted)" id="rapportDate"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div class="panel">
+      <div class="panel-hd">
+        <h3>🕐 Historique des rapports</h3>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div id="historiqueList">
+          <div style="padding:32px;text-align:center;color:var(--muted);font-size:12px">
+            Aucun rapport généré pour l'instant. Cliquez sur un type de rapport ci-dessus pour commencer.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost/gestion-absences/backend/api/index.php';
+function getToken(){return localStorage.getItem('token')||sessionStorage.getItem('token')||'';}
+async function apiFetch(route){
+  try{
+    const r=await fetch(API+route,{headers:{'Authorization':'Bearer '+getToken(),'Content-Type':'application/json'}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }catch(e){console.warn('apiFetch',route,e.message);return null;}
+}
+
+let currentRapport='';
+let currentData=[];
+const historique=[];
+
+// Chargement stats
+async function loadStats(){
+  const d=await apiFetch('/stats/general');
+  if(d&&d.success){
+    document.getElementById('vEtudiants').textContent=d.data.total_students||0;
+    document.getElementById('vAbsences').textContent=d.data.total_absences||0;
+    document.getElementById('vAlertes').textContent=d.data.total_alerts||0;
+    document.getElementById('bellBadge').textContent=d.data.total_alerts||0;
+    document.getElementById('notifBadge').textContent=d.data.total_alerts||0;
+  }
+  document.getElementById('vRapports').textContent=historique.length;
+}
+
+// Charger les filières pour le filtre
+async function loadFilieres(){
+  const d=await apiFetch('/filieres');
+  if(d&&d.success){
+    const sel=document.getElementById('filtreFiliere');
+    d.data.forEach(f=>{
+      const o=document.createElement('option');
+      o.value=f.id;o.textContent=f.name;
+      sel.appendChild(o);
+    });
+  }
+}
+
+// Générer un rapport
+async function genererRapport(type){
+  currentRapport=type;
+  const panel=document.getElementById('rapportPanel');
+  const loader=document.getElementById('loader');
+  panel.style.display='block';
+  loader.style.display='flex';
+  document.getElementById('rapportTbody').innerHTML='';
+  document.getElementById('rapportThead').innerHTML='';
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+
+  const titres={
+    absences:'📅 Rapport des absences',
+    etats:'⚠️ Rapport des états disciplinaires',
+    progression:'📊 Rapport de progression des séances',
+    etudiant:'👤 Rapport par étudiant',
+    filiere:'📚 Rapport par filière',
+    complet:'📋 Rapport complet de synthèse'
+  };
+  document.getElementById('rapportTitre').textContent=titres[type]||'Rapport';
+
+  let data=null;
+  if(type==='absences'){
+    data=await apiFetch('/absences');
+    if(data&&data.success){renderAbsences(data.data);}
+  } else if(type==='etats'){
+    data=await apiFetch('/stats/alerts');
+    if(data&&data.success){renderEtats(data.data);}
+  } else if(type==='progression'){
+    data=await apiFetch('/sessions');
+    if(data&&data.success){renderProgression(data.data);}
+  } else if(type==='etudiant'){
+    data=await apiFetch('/students');
+    if(data&&data.success){renderEtudiants(data.data);}
+  } else if(type==='filiere'){
+    data=await apiFetch('/filieres');
+    if(data&&data.success){renderFilieres(data.data);}
+  } else if(type==='complet'){
+    const [abs,etats,stu]=await Promise.all([apiFetch('/absences'),apiFetch('/stats/alerts'),apiFetch('/stats/general')]);
+    renderComplet(abs,etats,stu);
+  }
+
+  loader.style.display='none';
+  ajouterHistorique(type,titres[type]);
+}
+
+function renderAbsences(data){
+  currentData=data||[];
+  document.getElementById('rapportThead').innerHTML=`<tr>
+    <th>Étudiant</th><th>Matière</th><th>Date</th><th>Type</th><th>Justifié</th><th>Justification</th>
+  </tr>`;
+  if(!currentData.length){
+    document.getElementById('rapportTbody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Aucune absence enregistrée</td></tr>';
+    document.getElementById('rapportCount').textContent='0 résultat';
+    return;
+  }
+  renderAbsenceRows(currentData);
+}
+
+function renderAbsenceRows(data){
+  document.getElementById('rapportTbody').innerHTML=data.map(a=>`<tr>
+    <td><strong>${a.student_name||'-'}</strong></td>
+    <td style="color:var(--muted)">${a.subject_name||'-'}</td>
+    <td style="color:var(--muted)">${a.session_date?new Date(a.session_date).toLocaleDateString('fr-FR'):'-'}</td>
+    <td>${a.is_absent?'<span class="badge badge-red">Absent</span>':'<span class="badge badge-orange">Retard '+a.delay_minutes+'min</span>'}</td>
+    <td>${a.is_justified?'<span class="badge badge-green">✓ Oui</span>':'<span class="badge" style="background:#f4f6fb;color:var(--muted)">Non</span>'}</td>
+    <td style="font-size:10px;color:var(--muted)">${a.justification||'-'}</td>
+  </tr>`).join('');
+  document.getElementById('rapportCount').textContent=data.length+' résultat'+(data.length>1?'s':'');
+  document.getElementById('rapportDate').textContent='Généré le '+new Date().toLocaleString('fr-FR');
+}
+
+function renderEtats(data){
+  currentData=data||[];
+  document.getElementById('rapportThead').innerHTML=`<tr>
+    <th>Étudiant</th><th>Matière</th><th>État</th><th>Absences</th><th>Heures</th><th>Règle appliquée</th>
+  </tr>`;
+  if(!currentData.length){
+    document.getElementById('rapportTbody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">✅ Aucun étudiant en situation critique</td></tr>';
+    document.getElementById('rapportCount').textContent='0 résultat';
+    return;
+  }
+  const badges={warning_1:'<span class="badge badge-orange">⚠️ Avert. 1</span>',warning_2:'<span class="badge badge-red">🔴 Avert. 2</span>',failed:'<span class="badge badge-purple">❌ Échec</span>',redoublant:'<span class="badge" style="background:#1a1a2e;color:#fff">🚫 Redoublant</span>'};
+  const regles={warning_1:'3 abs. → Note part. 00/20',warning_2:'6 abs. → Note moy. 00/20',failed:'40 abs. globales → Perd rattrapages',redoublant:'72 abs. globales → Redoublant auto.'};
+  document.getElementById('rapportTbody').innerHTML=currentData.map(s=>`<tr>
+    <td><strong>${s.student_name||'-'}</strong></td>
+    <td style="color:var(--muted)">${s.subject_name||'-'}</td>
+    <td>${badges[s.state]||s.state}</td>
+    <td style="font-weight:700">${s.absence_count}</td>
+    <td style="color:var(--muted)">${s.total_absence_hours||0}h</td>
+    <td style="font-size:10px;color:var(--muted);font-style:italic">${regles[s.state]||'-'}</td>
+  </tr>`).join('');
+  document.getElementById('rapportCount').textContent=currentData.length+' résultat'+(currentData.length>1?'s':'');
+  document.getElementById('rapportDate').textContent='Généré le '+new Date().toLocaleString('fr-FR');
+}
+
+function renderProgression(data){
+  currentData=data||[];
+  document.getElementById('rapportThead').innerHTML=`<tr>
+    <th>Matière</th><th>Séances totales</th><th>Séances faites</th><th>Progression</th><th>Filière</th>
+  </tr>`;
+  if(!currentData.length){
+    document.getElementById('rapportTbody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Aucune séance enregistrée</td></tr>';
+    document.getElementById('rapportCount').textContent='0 résultat';
+    return;
+  }
+  const bySub={};
+  currentData.forEach(s=>{
+    const k=s.subject_name||'Matière inconnue';
+    if(!bySub[k])bySub[k]={total:0,done:0,filiere:s.filiere_name||'-'};
+    bySub[k].total++;
+    if(s.is_call_done)bySub[k].done++;
+  });
+  document.getElementById('rapportTbody').innerHTML=Object.entries(bySub).map(([sub,info])=>{
+    const pct=info.total>0?Math.round(info.done/info.total*100):0;
+    const col=pct>=80?'var(--green)':pct>=50?'var(--blue)':'var(--orange)';
+    return`<tr>
+      <td><strong>${sub}</strong></td>
+      <td>${info.total}</td>
+      <td>${info.done}</td>
+      <td style="min-width:120px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div></div>
+          <span style="font-size:11px;font-weight:700;color:${col}">${pct}%</span>
+        </div>
+      </td>
+      <td style="color:var(--muted);font-size:11px">${info.filiere}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('rapportCount').textContent=Object.keys(bySub).length+' matière'+(Object.keys(bySub).length>1?'s':'');
+  document.getElementById('rapportDate').textContent='Généré le '+new Date().toLocaleString('fr-FR');
+}
+
+function renderEtudiants(data){
+  currentData=data||[];
+  document.getElementById('rapportThead').innerHTML=`<tr>
+    <th>Nom</th><th>Prénom</th><th>CNE</th><th>Filière</th><th>Email</th><th>Action</th>
+  </tr>`;
+  if(!currentData.length){
+    document.getElementById('rapportTbody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Aucun étudiant</td></tr>';
+    document.getElementById('rapportCount').textContent='0 résultat';
+    return;
+  }
+  document.getElementById('rapportTbody').innerHTML=currentData.map(s=>`<tr>
+    <td><strong>${s.last_name||'-'}</strong></td>
+    <td>${s.first_name||'-'}</td>
+    <td style="color:var(--muted);font-family:monospace;font-size:11px">${s.cne||'-'}</td>
+    <td><span class="badge badge-blue">${s.filiere_name||'-'}</span></td>
+    <td style="color:var(--muted);font-size:11px">${s.email||'-'}</td>
+    <td><button onclick="voirFiche(${s.id})" class="btn btn-outline" style="padding:4px 10px;font-size:10px">Voir fiche</button></td>
+  </tr>`).join('');
+  document.getElementById('rapportCount').textContent=currentData.length+' étudiant'+(currentData.length>1?'s':'');
+  document.getElementById('rapportDate').textContent='Généré le '+new Date().toLocaleString('fr-FR');
+}
+
+async function voirFiche(id){
+  const d=await apiFetch('/stats/student/'+id);
+  if(!d||!d.success){alert('Impossible de charger la fiche.');return;}
+  const s=d.data;
+  const msg=`Fiche étudiant — ${s.first_name} ${s.last_name}\n\nAbsences totales : ${s.total_absences}\nStatut : ${s.status}\nRattrapages : ${s.rachettage}\n\nDétail par matière :\n${(s.by_subject||[]).map(sub=>`  • ${sub.subject} : ${sub.absence_count} abs. — État : ${sub.state}`).join('\n')}`;
+  alert(msg);
+}
+
+function renderFilieres(data){
+  currentData=data||[];
+  document.getElementById('rapportThead').innerHTML=`<tr>
+    <th>Filière</th><th>Code</th><th>Niveau</th><th>Semestre</th><th>Nb étudiants</th>
+  </tr>`;
+  if(!currentData.length){
+    document.getElementById('rapportTbody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Aucune filière</td></tr>';
+    document.getElementById('rapportCount').textContent='0 résultat';
+    return;
+  }
+  document.getElementById('rapportTbody').innerHTML=currentData.map(f=>`<tr>
+    <td><strong>${f.name||'-'}</strong></td>
+    <td style="font-family:monospace;font-size:11px;color:var(--muted)">${f.code||'-'}</td>
+    <td>${f.level||'-'}</td>
+    <td><span class="badge badge-blue">S${f.semester||'-'}</span></td>
+    <td style="font-weight:700">${f.student_count||0}</td>
+  </tr>`).join('');
+  document.getElementById('rapportCount').textContent=currentData.length+' filière'+(currentData.length>1?'s':'');
+  document.getElementById('rapportDate').textContent='Généré le '+new Date().toLocaleString('fr-FR');
+}
+
+function renderComplet(abs,etats,stats){
+  const thead=document.getElementById('rapportThead');
+  const tbody=document.getElementById('rapportTbody');
+  thead.innerHTML='<tr><th>Section</th><th>Valeur</th><th>Détail</th></tr>';
+  const s=stats&&stats.success?stats.data:{};
+  const rows=[
+    ['Total étudiants','<strong style="color:var(--blue)">'+(s.total_students||0)+'</strong>','Étudiants actifs'],
+    ['Total absences','<strong style="color:var(--pink)">'+(s.total_absences||0)+'</strong>','Toutes matières confondues'],
+    ['Total retards','<strong style="color:var(--orange)">'+(s.total_delays||0)+'</strong>','Retards enregistrés'],
+    ['Alertes actives','<strong style="color:var(--red)">'+(s.total_alerts||0)+'</strong>','Étudiants en situation critique'],
+    ['Rapports générés','<strong style="color:var(--purple)">'+historique.length+'</strong>','Cette session'],
+  ];
+  if(etats&&etats.success&&etats.data.length){
+    const cnt={warning_1:0,warning_2:0,failed:0,redoublant:0};
+    etats.data.forEach(e=>{if(cnt[e.state]!==undefined)cnt[e.state]++;});
+    rows.push(['Avertissements 1','<span class="badge badge-orange">'+cnt.warning_1+'</span>','3ème absence dans un cours']);
+    rows.push(['Avertissements 2','<span class="badge badge-red">'+cnt.warning_2+'</span>','6ème absence dans un cours']);
+    rows.push(['Échecs','<span class="badge badge-purple">'+cnt.failed+'</span>','40 absences globales']);
+    rows.push(['Redoublants','<span class="badge" style="background:#1a1a2e;color:#fff">'+cnt.redoublant+'</span>','72 absences globales']);
+  }
+  tbody.innerHTML=rows.map(([sec,val,det])=>`<tr>
+    <td style="font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px">${sec}</td>
+    <td>${val}</td>
+    <td style="color:var(--muted);font-size:11px;font-style:italic">${det}</td>
+  </tr>`).join('');
+  document.getElementById('rapportCount').textContent=rows.length+' indicateurs';
+  document.getElementById('rapportDate').textContent='Synthèse du '+new Date().toLocaleString('fr-FR');
+}
+
+function filtrerRapport(){
+  if(currentRapport!=='absences')return;
+  const filiere=document.getElementById('filtreFiliere').value;
+  const etat=document.getElementById('filtreEtat').value;
+  const date=document.getElementById('filtreDate').value;
+  let filtered=currentData;
+  if(filiere)filtered=filtered.filter(a=>a.filiere_id==filiere);
+  if(date)filtered=filtered.filter(a=>a.session_date&&a.session_date.startsWith(date));
+  renderAbsenceRows(filtered);
+}
+
+function fermerRapport(){
+  document.getElementById('rapportPanel').style.display='none';
+  currentRapport='';
+}
+
+function ajouterHistorique(type,titre){
+  historique.unshift({type,titre,date:new Date()});
+  document.getElementById('vRapports').textContent=historique.length;
+  const list=document.getElementById('historiqueList');
+  list.innerHTML=historique.slice(0,8).map(h=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--brd)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;background:#EEF2FF;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">📋</div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--txt)">${h.titre}</div>
+          <div style="font-size:10px;color:var(--muted)">${h.date.toLocaleString('fr-FR')}</div>
+        </div>
+      </div>
+      <button onclick="genererRapport('${h.type}')" class="btn btn-outline" style="padding:5px 12px;font-size:10px">Régénérer</button>
+    </div>`).join('');
+}
+
+function exportCSV(){
+  if(!currentData.length){alert('Aucune donnée à exporter.');return;}
+  const keys=Object.keys(currentData[0]);
+  const csv=[keys.join(','),...currentData.map(row=>keys.map(k=>'"'+(row[k]||'').toString().replace(/"/g,'""')+'"').join(','))].join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='rapport_'+currentRapport+'_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+function imprimerRapport(){
+  window.print();
+}
+
+// INIT
+loadStats();
+loadFilieres();
+</script>
+</body>
+</html>

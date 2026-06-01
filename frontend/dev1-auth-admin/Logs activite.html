@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HEM — Logs d'activité</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#F4F6FB;color:#1a1a2e;display:flex;min-height:100vh}
+:root{
+  --blue:#4361EE;--purple:#9B5DE5;--pink:#F72585;--orange:#FF6B2B;
+  --green:#2DC653;--red:#E63946;
+  --txt:#1a1a2e;--muted:#8892a4;--brd:#E8EDF5;--bg:#F4F6FB;--wh:#fff;
+}
+
+/* SIDEBAR */
+.sb{width:220px;min-height:100vh;background:#fff;border-right:1px solid var(--brd);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--brd)}
+.sb-logo .hem{font-size:22px;font-weight:900;background:linear-gradient(135deg,#4361EE,#9B5DE5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sb-logo .sub{font-size:9.5px;color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase;margin-top:1px}
+.sb-nav{padding:14px 10px;flex:1;overflow-y:auto}
+.nav-section{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;padding:8px 10px 4px}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;cursor:pointer;text-decoration:none;color:var(--txt);margin-bottom:2px;transition:background .15s}
+.ni:hover{background:#F4F6FB}
+.ni.active{background:linear-gradient(135deg,#EEF2FF,#F3EBFF);color:var(--blue)}
+.ni.active .ni-l svg{stroke:var(--blue)}
+.ni-l{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500}
+.ni-l svg{width:16px;height:16px;stroke:var(--muted);stroke-width:1.8;fill:none;flex-shrink:0}
+.ni.active .ni-l{color:var(--blue)}
+.ni-r{font-size:9px;background:#EEF2FF;color:var(--blue);padding:2px 6px;border-radius:10px;font-weight:600}
+
+/* TOPBAR */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.tb{background:#fff;border-bottom:1px solid var(--brd);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-title{font-size:16px;font-weight:700;color:var(--txt)}
+.tb-title span{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-bell{position:relative;width:36px;height:36px;border-radius:10px;background:#F4F6FB;border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tb-bell svg{width:18px;height:18px;stroke:var(--muted);stroke-width:1.8;fill:none}
+.tb-bell .badge{position:absolute;top:-4px;right:-4px;background:var(--pink);color:#fff;font-size:8px;font-weight:800;padding:1px 4px;border-radius:8px;min-width:16px;text-align:center}
+.tb-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#4361EE,#9B5DE5);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
+
+/* CONTENT */
+.content{padding:24px 28px;flex:1}
+
+/* STATS CARDS */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:#fff;border:1px solid var(--brd);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:4px 0 0 4px}
+.card.blue::before{background:var(--blue)}
+.card.purple::before{background:var(--purple)}
+.card.green::before{background:var(--green)}
+.card.orange::before{background:var(--orange)}
+.card-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.card-val{font-size:28px;font-weight:800;color:var(--txt);line-height:1}
+.card-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.card-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.card-icon svg{width:20px;height:20px;stroke-width:1.8;fill:none}
+.card.blue .card-icon{background:#EEF2FF} .card.blue .card-icon svg{stroke:var(--blue)}
+.card.purple .card-icon{background:#F3EBFF} .card.purple .card-icon svg{stroke:var(--purple)}
+.card.green .card-icon{background:#EDFBF1} .card.green .card-icon svg{stroke:var(--green)}
+.card.orange .card-icon{background:#FFF0EA} .card.orange .card-icon svg{stroke:var(--orange)}
+
+/* PANELS */
+.panel{background:#fff;border:1px solid var(--brd);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.panel-hd{padding:16px 20px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.panel-hd h3{font-size:13px;font-weight:700;color:var(--txt)}
+.panel-body{padding:20px}
+
+/* FILTER BAR */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filter-bar select,.filter-bar input{padding:8px 12px;border:1px solid var(--brd);border-radius:8px;font-size:11px;color:var(--txt);background:#fff;font-family:inherit;outline:none}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--blue)}
+.search-box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--brd);border-radius:8px;padding:6px 12px;flex:1;max-width:280px}
+.search-box input{border:none;outline:none;font-size:11px;font-family:inherit;color:var(--txt);width:100%}
+.search-box svg{width:14px;height:14px;stroke:var(--muted);stroke-width:2;fill:none;flex-shrink:0}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-outline{background:#fff;color:var(--blue);border:1px solid var(--brd)}
+.btn-danger{background:#FEE8F2;color:var(--pink);border:none}
+.btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* LOG TIMELINE */
+.log-list{display:flex;flex-direction:column;gap:0}
+.log-item{display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid var(--brd);position:relative}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;margin-top:2px}
+.log-body{flex:1}
+.log-action{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.log-detail{font-size:11px;color:var(--muted);line-height:1.5}
+.log-meta{display:flex;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+.log-time{font-size:10px;color:var(--muted)}
+.log-user{font-size:10px;font-weight:600;color:var(--blue);background:#EEF2FF;padding:2px 7px;border-radius:8px}
+.log-type-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead tr{border-bottom:2px solid var(--brd)}
+thead th{padding:10px 14px;text-align:left;font-weight:600;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.4px;background:#FAFBFF}
+tbody tr{border-bottom:1px solid var(--brd);transition:background .1s}
+tbody tr:hover{background:#FAFBFF}
+tbody td{padding:11px 14px;color:var(--txt)}
+tbody tr:last-child{border-bottom:none}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding-top:14px;margin-top:4px;border-top:1px solid var(--brd)}
+.page-btns{display:flex;gap:4px}
+.page-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--brd);background:#fff;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.page-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.page-btn:hover:not(.active){background:#F4F6FB}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-text{font-size:12px}
+
+/* LIVE INDICATOR */
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="hem">HEM</div>
+    <div class="sub">Engineering School</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">Principal</div>
+    <a class="ni" href="admin-dashboard.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tableau de bord</div>
+    </a>
+    <a class="ni" href="student-management.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Étudiants</div>
+    </a>
+    <a class="ni" href="user-management.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Utilisateurs</div>
+    </a>
+    <a class="ni" href="filieres-modules.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Filières & Matières</div>
+    </a>
+    <div class="nav-section">Suivi</div>
+    <a class="ni" href="statistiques.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistiques</div>
+    </a>
+    <a class="ni" href="rapports.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Rapports</div>
+    </a>
+    <a class="ni" href="notifications.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</div>
+      <span class="ni-r" id="notifBadge">0</span>
+    </a>
+    <div class="nav-section">Système</div>
+    <a class="ni active" href="logs-activite.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="12" y1="17" x2="8" y2="17"/></svg>Logs d'activité</div>
+    </a>
+    <a class="ni" href="parametres.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Paramètres</div>
+    </a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="tb">
+    <div>
+      <div class="tb-title">Logs d'activité <span>/ Historique système</span></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-bell">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="badge" id="bellBadge">0</span>
+      </div>
+      <div class="tb-avatar">A</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- STATS CARDS -->
+    <div class="cards">
+      <div class="card blue">
+        <div class="card-label">Total actions</div>
+        <div class="card-val" id="vTotal">—</div>
+        <div class="card-sub">Tous types</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      </div>
+      <div class="card green">
+        <div class="card-label">Connexions</div>
+        <div class="card-val" id="vLogin">—</div>
+        <div class="card-sub">Aujourd'hui</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></div>
+      </div>
+      <div class="card orange">
+        <div class="card-label">Modifications</div>
+        <div class="card-val" id="vEdit">—</div>
+        <div class="card-sub">Données modifiées</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+      </div>
+      <div class="card purple">
+        <div class="card-label">Utilisateurs actifs</div>
+        <div class="card-val" id="vUsers">—</div>
+        <div class="card-sub">Cette session</div>
+        <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      </div>
+    </div>
+
+    <!-- FILTRES + ACTIONS -->
+    <div class="panel">
+      <div class="panel-hd">
+        <h3><span class="live-dot"></span>Journal d'activité en temps réel</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" onclick="rafraichir()">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Rafraîchir
+          </button>
+          <button class="btn btn-danger" onclick="viderLogs()">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Vider les logs
+          </button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Rechercher dans les logs..." oninput="filtrerLogs()"/>
+          </div>
+          <select id="filtreType" onchange="filtrerLogs()">
+            <option value="">Tous les types</option>
+            <option value="login">Connexion</option>
+            <option value="logout">Déconnexion</option>
+            <option value="absence">Absence</option>
+            <option value="justification">Justification</option>
+            <option value="etudiant">Étudiant</option>
+            <option value="session">Séance</option>
+            <option value="systeme">Système</option>
+          </select>
+          <select id="filtreUser" onchange="filtrerLogs()">
+            <option value="">Tous les utilisateurs</option>
+          </select>
+          <input type="date" id="filtreDate" onchange="filtrerLogs()"/>
+        </div>
+
+        <!-- VUE TIMELINE -->
+        <div id="viewTimeline">
+          <div id="logList" class="log-list"></div>
+        </div>
+
+        <!-- VUE TABLE (cachée par défaut) -->
+        <div id="viewTable" style="display:none">
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date & Heure</th>
+                  <th>Utilisateur</th>
+                  <th>Type</th>
+                  <th>Action</th>
+                  <th>Détail</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination">
+          <span style="font-size:10.5px;color:var(--muted)" id="logCount">0 événement</span>
+          <div class="page-btns" id="pageBtns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RÉSUMÉ PAR TYPE -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-hd"><h3>📊 Activité par type</h3></div>
+        <div class="panel-body" style="padding:0">
+          <div id="typeStats"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-hd"><h3>👤 Activité par utilisateur</h3></div>
+        <div class="panel-body" style="padding:0">
+          <div id="userStats"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost/gestion-absences/backend/api/index.php';
+function getToken(){return localStorage.getItem('token')||sessionStorage.getItem('token')||'';}
+async function apiFetch(route){
+  try{
+    const r=await fetch(API+route,{headers:{'Authorization':'Bearer '+getToken(),'Content-Type':'application/json'}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  }catch(e){console.warn('apiFetch',route,e.message);return null;}
+}
+
+// --- LOGS SIMULÉS (en attendant un endpoint API dédié) ---
+// En production, remplacer par : const d = await apiFetch('/logs');
+const LOGS_KEY = 'hem_logs';
+
+function getLogs(){
+  try{return JSON.parse(localStorage.getItem(LOGS_KEY)||'[]');}catch{return [];}
+}
+function saveLogs(logs){
+  localStorage.setItem(LOGS_KEY, JSON.stringify(logs.slice(0,500)));
+}
+function addLog(type, action, detail, user='Admin'){
+  const logs=getLogs();
+  logs.unshift({
+    id: Date.now(),
+    type, action, detail, user,
+    date: new Date().toISOString(),
+    ip: '127.0.0.1'
+  });
+  saveLogs(logs);
+}
+
+// Pré-remplir avec des logs de démonstration si vide
+function initDemoLogs(){
+  const existing=getLogs();
+  if(existing.length>0) return;
+  const demos=[
+    {type:'login',    action:'Connexion réussie',          detail:'Admin connecté depuis localhost',              user:'Admin',   ip:'127.0.0.1'},
+    {type:'etudiant', action:'Étudiant ajouté',            detail:'Aya Arroub (CNE: E123456) ajoutée',            user:'Admin',   ip:'127.0.0.1'},
+    {type:'absence',  action:'Absence enregistrée',        detail:'Aya Arroub — Programmation Web — 31/05/2026',  user:'Prof.',   ip:'127.0.0.1'},
+    {type:'session',  action:'Séance créée',               detail:'Programmation Web — S4 — 08h00 à 09h30',       user:'Prof.',   ip:'127.0.0.1'},
+    {type:'justification',action:'Absence justifiée',      detail:'Aya Arroub — Programmation Web — Certificat médical', user:'Admin', ip:'127.0.0.1'},
+    {type:'systeme',  action:'Base de données initialisée','detail':'8 tables créées avec succès',               user:'Système', ip:'127.0.0.1'},
+    {type:'login',    action:'Connexion réussie',          detail:'Professeur connecté depuis localhost',         user:'Prof.',   ip:'127.0.0.1'},
+    {type:'absence',  action:'Absence enregistrée',        detail:'Aya Arroub — Recherche Opérationnelle — 30/05','user':'Prof.', ip:'127.0.0.1'},
+    {type:'etudiant', action:'Profil modifié',             detail:'Email mis à jour pour Aya Arroub',             user:'Admin',   ip:'127.0.0.1'},
+    {type:'systeme',  action:'Rapport généré',             detail:'Rapport des absences — 10 lignes exportées',  user:'Admin',   ip:'127.0.0.1'},
+    {type:'logout',   action:'Déconnexion',                detail:'Session fermée proprement',                    user:'Prof.',   ip:'127.0.0.1'},
+    {type:'session',  action:'Appel marqué fait',          detail:'Recherche Opérationnelle — Séance #2 validée', user:'Prof.',   ip:'127.0.0.1'},
+  ];
+  const now=Date.now();
+  const logs=demos.map((d,i)=>({
+    id:now-i*300000,
+    ...d,
+    date:new Date(now-i*300000).toISOString()
+  }));
+  saveLogs(logs);
+}
+
+// --- RENDU ---
+const TYPE_CONFIG={
+  login:      {emoji:'🟢', label:'Connexion',      bg:'#EDFBF1', color:'#2DC653'},
+  logout:     {emoji:'⚪', label:'Déconnexion',    bg:'#f4f6fb', color:'#8892a4'},
+  absence:    {emoji:'🔴', label:'Absence',        bg:'#FEE8F2', color:'#F72585'},
+  justification:{emoji:'✅',label:'Justification', bg:'#EDFBF1', color:'#2DC653'},
+  etudiant:   {emoji:'👤', label:'Étudiant',       bg:'#EEF2FF', color:'#4361EE'},
+  session:    {emoji:'📅', label:'Séance',         bg:'#FFF0EA', color:'#FF6B2B'},
+  systeme:    {emoji:'⚙️', label:'Système',        bg:'#F3EBFF', color:'#9B5DE5'},
+};
+
+function getTypeConf(type){return TYPE_CONFIG[type]||{emoji:'📋',label:type,bg:'#f4f6fb',color:'#8892a4'};}
+
+let allLogs=[];
+let filteredLogs=[];
+let currentPage=1;
+const PER_PAGE=15;
+
+function renderLogs(logs){
+  filteredLogs=logs;
+  currentPage=1;
+  renderPage();
+  renderPagination();
+  document.getElementById('logCount').textContent=logs.length+' événement'+(logs.length>1?'s':'');
+}
+
+function renderPage(){
+  const start=(currentPage-1)*PER_PAGE;
+  const page=filteredLogs.slice(start,start+PER_PAGE);
+  const list=document.getElementById('logList');
+  if(!page.length){
+    list.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Aucun log correspondant aux filtres</div></div>';
+    return;
+  }
+  list.innerHTML=page.map(log=>{
+    const c=getTypeConf(log.type);
+    const d=new Date(log.date);
+    const dateStr=d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    return`<div class="log-item">
+      <div class="log-dot" style="background:${c.bg}">${c.emoji}</div>
+      <div class="log-body">
+        <div class="log-action">${log.action}</div>
+        <div class="log-detail">${log.detail||'—'}</div>
+        <div class="log-meta">
+          <span class="log-time">${dateStr}</span>
+          <span class="log-user">${log.user||'Système'}</span>
+          <span class="log-type-badge" style="background:${c.bg};color:${c.color}">${c.label}</span>
+          ${log.ip?`<span style="font-size:9.5px;color:var(--muted);font-family:monospace">${log.ip}</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPagination(){
+  const total=Math.ceil(filteredLogs.length/PER_PAGE);
+  const btns=document.getElementById('pageBtns');
+  if(total<=1){btns.innerHTML='';return;}
+  let html='';
+  for(let i=1;i<=Math.min(total,7);i++){
+    html+=`<button class="page-btn${i===currentPage?' active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  if(total>7) html+=`<span style="font-size:11px;color:var(--muted);padding:0 4px">…</span><button class="page-btn${total===currentPage?' active':''}" onclick="goPage(${total})">${total}</button>`;
+  btns.innerHTML=html;
+}
+
+function goPage(n){currentPage=n;renderPage();renderPagination();}
+
+function filtrerLogs(){
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  const type=document.getElementById('filtreType').value;
+  const user=document.getElementById('filtreUser').value;
+  const date=document.getElementById('filtreDate').value;
+  let logs=allLogs;
+  if(search) logs=logs.filter(l=>(l.action+l.detail+l.user).toLowerCase().includes(search));
+  if(type)   logs=logs.filter(l=>l.type===type);
+  if(user)   logs=logs.filter(l=>l.user===user);
+  if(date)   logs=logs.filter(l=>l.date&&l.date.startsWith(date));
+  renderLogs(logs);
+}
+
+function renderStats(){
+  // Par type
+  const byType={};
+  allLogs.forEach(l=>{byType[l.type]=(byType[l.type]||0)+1;});
+  const maxT=Math.max(...Object.values(byType),1);
+  document.getElementById('typeStats').innerHTML=Object.entries(byType)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([type,count])=>{
+      const c=getTypeConf(type);
+      const pct=Math.round(count/maxT*100);
+      return`<div style="display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--brd)">
+        <span style="font-size:14px">${c.emoji}</span>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:11px;font-weight:600;color:var(--txt)">${c.label}</span>
+            <span style="font-size:11px;font-weight:700;color:${c.color}">${count}</span>
+          </div>
+          <div style="background:#EEF2FF;border-radius:4px;height:5px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;border-radius:4px;background:${c.color};transition:width .4s"></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+  // Par utilisateur
+  const byUser={};
+  allLogs.forEach(l=>{byUser[l.user]=(byUser[l.user]||0)+1;});
+  const maxU=Math.max(...Object.values(byUser),1);
+  document.getElementById('userStats').innerHTML=Object.entries(byUser)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([user,count])=>{
+      const pct=Math.round(count/maxU*100);
+      const colors=['#4361EE','#9B5DE5','#FF6B2B','#2DC653','#F72585'];
+      const col=colors[Object.keys(byUser).indexOf(user)%colors.length];
+      return`<div style="display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--brd)">
+        <div style="width:30px;height:30px;border-radius:8px;background:${col}22;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:${col}">${user.charAt(0).toUpperCase()}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:11px;font-weight:600;color:var(--txt)">${user}</span>
+            <span style="font-size:11px;font-weight:700;color:${col}">${count} action${count>1?'s':''}</span>
+          </div>
+          <div style="background:#EEF2FF;border-radius:4px;height:5px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;border-radius:4px;background:${col};transition:width .4s"></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function populateUserFilter(){
+  const users=[...new Set(allLogs.map(l=>l.user))].filter(Boolean);
+  const sel=document.getElementById('filtreUser');
+  sel.innerHTML='<option value="">Tous les utilisateurs</option>';
+  users.forEach(u=>{
+    const o=document.createElement('option');
+    o.value=u;o.textContent=u;
+    sel.appendChild(o);
+  });
+}
+
+function updateCards(){
+  document.getElementById('vTotal').textContent=allLogs.length;
+  const today=new Date().toISOString().slice(0,10);
+  document.getElementById('vLogin').textContent=allLogs.filter(l=>l.type==='login'&&l.date.startsWith(today)).length;
+  document.getElementById('vEdit').textContent=allLogs.filter(l=>['absence','etudiant','justification','session'].includes(l.type)).length;
+  const users=new Set(allLogs.map(l=>l.user).filter(Boolean));
+  document.getElementById('vUsers').textContent=users.size;
+}
+
+function rafraichir(){
+  allLogs=getLogs();
+  // Essayer de charger depuis l'API aussi
+  chargerDepuisAPI();
+  updateCards();
+  populateUserFilter();
+  renderLogs(allLogs);
+  renderStats();
+}
+
+async function chargerDepuisAPI(){
+  // Charger les vraies absences pour enrichir les logs
+  const absences=await apiFetch('/absences');
+  if(absences&&absences.success&&absences.data.length){
+    const existingIds=new Set(getLogs().map(l=>l.id));
+    absences.data.forEach(a=>{
+      const id='abs_'+a.id;
+      if(!existingIds.has(id)){
+        addLog('absence','Absence enregistrée',
+          `${a.student_name||'Étudiant'} — ${a.subject_name||'Matière'} — ${a.session_date?new Date(a.session_date).toLocaleDateString('fr-FR'):'-'}`,
+          'Système');
+      }
+    });
+    allLogs=getLogs();
+    renderLogs(allLogs);
+    updateCards();
+    renderStats();
+  }
+  const alerts=await apiFetch('/stats/alerts');
+  if(alerts&&alerts.success){
+    document.getElementById('bellBadge').textContent=alerts.data.length||0;
+    document.getElementById('notifBadge').textContent=alerts.data.length||0;
+  }
+}
+
+function viderLogs(){
+  if(!confirm('Vider tous les logs ? Cette action est irréversible.')) return;
+  localStorage.removeItem(LOGS_KEY);
+  allLogs=[];
+  filteredLogs=[];
+  renderLogs([]);
+  updateCards();
+  renderStats();
+  addLog('systeme','Logs effacés','Journal d\'activité vidé par l\'administrateur','Admin');
+  allLogs=getLogs();
+  renderLogs(allLogs);
+}
+
+// INIT
+initDemoLogs();
+allLogs=getLogs();
+updateCards();
+populateUserFilter();
+renderLogs(allLogs);
+renderStats();
+chargerDepuisAPI();
+
+// Auto-refresh toutes les 30 secondes
+setInterval(()=>{
+  allLogs=getLogs();
+  filtrerLogs();
+  updateCards();
+  renderStats();
+},30000);
+</script>
+</body>
+</html>
