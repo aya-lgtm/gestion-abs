@@ -15,20 +15,30 @@ body{font-family:'Poppins',sans-serif;background:#F4F6FB;color:#1a1a2e;display:f
 }
 
 /* SIDEBAR */
-.sb{width:220px;min-height:100vh;background:#fff;border-right:1px solid var(--brd);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
-.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--brd)}
-.sb-logo .hem{font-size:22px;font-weight:900;background:linear-gradient(135deg,#4361EE,#9B5DE5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.sb-logo .sub{font-size:9.5px;color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase;margin-top:1px}
-.sb-nav{padding:14px 10px;flex:1;overflow-y:auto}
-.nav-section{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;padding:8px 10px 4px}
-.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;cursor:pointer;text-decoration:none;color:var(--txt);margin-bottom:2px;transition:background .15s}
-.ni:hover{background:#F4F6FB}
-.ni.active{background:linear-gradient(135deg,#EEF2FF,#F3EBFF);color:var(--blue)}
-.ni.active .ni-l svg{stroke:var(--blue)}
-.ni-l{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:500}
-.ni-l svg{width:16px;height:16px;stroke:var(--muted);stroke-width:1.8;fill:none;flex-shrink:0}
-.ni.active .ni-l{color:var(--blue)}
-.ni-r{font-size:9px;background:#EEF2FF;color:var(--blue);padding:2px 6px;border-radius:10px;font-weight:600}
+.sb{width:var(--sw);background:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;border-right:1px solid var(--brd);transition:transform .25s ease}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.logo-w{display:flex;align-items:center;gap:10px}
+.logo-box{width:42px;height:42px;border:1.5px solid #dde3f4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;overflow:hidden}
+.logo-box img{width:100%;height:100%;object-fit:contain;padding:3px}
+.logo-hem{font-size:19px;font-weight:900;color:var(--blue);letter-spacing:-1px;line-height:1}
+.logo-bs{font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:1px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:12px;color:#5a6478;cursor:pointer;transition:all .15s;text-decoration:none;border-radius:10px;margin:2px 10px}
+.ni-l{display:flex;align-items:center;gap:10px}
+.ni:hover{background:#F5F7FF;color:var(--blue)}
+.ni.active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 3px 12px rgba(67,97,238,.3)}
+.ni.active svg{stroke:#fff}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.ni-chev{width:10px;height:10px;flex-shrink:0;opacity:.45}
+.ni-badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:700;flex-shrink:0}
+.sb-bot{padding:14px 16px;border-top:1px solid var(--brd);flex-shrink:0}
+.sb-illus{text-align:center;padding:4px 0 6px}
+.sb-school{text-align:center;font-size:12px;font-weight:700;color:var(--txt)}
+.sb-school-sub{text-align:center;font-size:10px;color:var(--muted);margin-bottom:2px}
+.sb-ver{text-align:center;font-size:10px;color:#c0c8d4;margin-bottom:8px}
+.logout{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px;color:var(--red);cursor:pointer;border-radius:8px;transition:background .15s;font-weight:500}
+.logout:hover{background:var(--red-bg)}
+.logout svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
 
 /* TOPBAR */
 .main{margin-left:220px;flex:1;display:flex;flex-direction:column}
@@ -127,44 +137,130 @@ tbody tr:last-child{border-bottom:none}
 <body>
 
 <!-- SIDEBAR -->
-<aside class="sb">
+<aside class="sb" id="sb">
   <div class="sb-logo">
-    <div class="hem">HEM</div>
-    <div class="sub">Engineering School</div>
+    <div class="logo-w">
+      <div class="logo-box">
+        <img src="logo-hem.png" alt="HEM"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;">
+          <span style="font-size:13px;font-weight:900;color:var(--blue);letter-spacing:-1px">HEM</span>
+          <div style="height:2px;width:70%;background:var(--orange);border-radius:1px;margin-top:2px"></div>
+        </div>
+      </div>
+      <div>
+        <div class="logo-hem">HEM</div>
+        <div class="logo-bs">BUSINESS SCHOOL</div>
+      </div>
+    </div>
   </div>
   <nav class="sb-nav">
-    <div class="nav-section">Principal</div>
     <a class="ni" href="admin-dashboard.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tableau de bord</div>
-    </a>
-    <a class="ni" href="student-management.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Étudiants</div>
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Tableau de bord
+      </div>
     </a>
     <a class="ni" href="user-management.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Utilisateurs</div>
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Employés
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="student-management.html">
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Étudiants
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
     </a>
     <a class="ni" href="filieres-modules.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Filières & Matières</div>
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Filières &amp; Matières
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
     </a>
-    <div class="nav-section">Suivi</div>
+    <a class="ni" href="seances.html">
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Séances
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="abscences.html">
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Absences
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
     <a class="ni" href="statistiques.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistiques</div>
-    </a>
-    <a class="ni" href="rapports.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Rapports</div>
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Statistiques
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
     </a>
     <a class="ni" href="notifications.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</div>
-      <span class="ni-r" id="notifBadge">0</span>
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Notifications
+      </div>
+      <div class="ni-badge" id="notifBadge">8</div>
     </a>
-    <div class="nav-section">Système</div>
-    <a class="ni active" href="logs-activite.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="12" y1="17" x2="8" y2="17"/></svg>Logs d'activité</div>
+    <a class="ni" href="#">
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Paramètres
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
     </a>
-    <a class="ni" href="parametres.html">
-      <div class="ni-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Paramètres</div>
+    <a class="ni" href="rapports.html">
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Rapports
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni active" href="Logs_activite.html">
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Logs d'activité
+      </div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="#">
+      <div class="ni-l">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Sauvegardes
+      </div>
     </a>
   </nav>
+  <div class="sb-bot">
+    <div class="sb-illus">
+      <svg width="80" height="60" viewBox="0 0 92 72" fill="none">
+        <rect x="10" y="48" width="50" height="8" rx="3" fill="#4361EE" opacity=".15"/>
+        <rect x="12" y="41" width="46" height="9" rx="3" fill="#4361EE" opacity=".25"/>
+        <rect x="14" y="33" width="42" height="10" rx="3" fill="#4361EE" opacity=".4"/>
+        <polygon points="46,8 22,20 46,26 70,20" fill="#1a1a2e"/>
+        <rect x="39" y="12" width="14" height="10" rx="2" fill="#2DC653"/>
+        <rect x="69" y="20" width="2" height="10" fill="#1a1a2e"/>
+        <circle cx="70" cy="31" r="2.5" fill="#FF6B2B"/>
+        <ellipse cx="75" cy="55" rx="7" ry="11" fill="#2DC653" opacity=".45" transform="rotate(-12 75 55)"/>
+        <ellipse cx="81" cy="51" rx="5" ry="9" fill="#2DC653" opacity=".65" transform="rotate(8 81 51)"/>
+        <rect x="75" y="58" width="4" height="11" rx="2" fill="#8B6B3D"/>
+      </svg>
+    </div>
+    <div class="sb-school">HEM Business School</div>
+    <div class="sb-school-sub">Système d'administration</div>
+    <div class="sb-ver">Version 2.0.0</div>
+    <div class="logout" onclick="handleLogout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Se déconnecter
+    </div>
+  </div>
 </aside>
 
 <!-- MAIN -->
