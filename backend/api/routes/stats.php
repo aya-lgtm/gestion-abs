@@ -444,3 +444,43 @@ function getDashboardActivite() {
         echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 }
+
+
+function getDashboardEvolution() {
+    $db = getDB();
+    $labels = [];
+    $absences = [];
+    $retards  = [];
+
+    for ($i = 5; $i >= 0; $i--) {
+        $mois   = date('Y-m', strtotime("-$i months"));
+        $labels[] = date('M', strtotime("-$i months"));
+
+        $a = $db->prepare(
+            "SELECT COUNT(*) FROM absences ab
+             JOIN sessions s ON ab.session_id = s.id
+             WHERE ab.is_absent = 1
+               AND DATE_FORMAT(s.session_date, '%Y-%m') = ?"
+        );
+        $a->execute([$mois]);
+        $absences[] = (int)$a->fetchColumn();
+
+        $r = $db->prepare(
+            "SELECT COUNT(*) FROM absences ab
+             JOIN sessions s ON ab.session_id = s.id
+             WHERE ab.delay_minutes > 0 AND ab.is_absent = 0
+               AND DATE_FORMAT(s.session_date, '%Y-%m') = ?"
+        );
+        $r->execute([$mois]);
+        $retards[] = (int)$r->fetchColumn();
+    }
+
+    echo json_encode([
+        'success'   => true,
+        'evolution' => [
+            'labels'   => $labels,
+            'absences' => $absences,
+            'retards'  => $retards,
+        ]
+    ]);
+}

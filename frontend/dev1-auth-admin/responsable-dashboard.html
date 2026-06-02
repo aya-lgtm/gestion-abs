@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HEM — Responsable Filière</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#4361EE;--blue-d:#3451d1;--blue-bg:#EEF2FF;
+  --green:#2DC653;--green-bg:#EDFBF1;
+  --orange:#FF6B2B;--orange-bg:#FFF0EA;
+  --purple:#9B5DE5;--purple-bg:#F3EBFF;
+  --red:#F72585;--red-bg:#FEE8F2;
+  --yellow:#FFB703;--yellow-bg:#FFF8E1;
+  --sw:220px;--th:64px;
+  --txt:#1a1a2e;--muted:#8892a4;--brd:#E8EDF5;--bg:#F4F6FB;
+  --radius:14px;--shadow:0 2px 12px rgba(67,97,238,.08);
+  --resp:#7B2D8B;--resp-bg:#F3EBFF;--resp-d:#5e1f6e;
+  --resp2:#9B5DE5;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh;font-size:13px;overflow-x:hidden}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;backdrop-filter:blur(2px)}
+#ov.show{display:block}
+.hbg{display:none;position:fixed;top:13px;left:14px;z-index:200;background:#fff;border:1px solid var(--brd);border-radius:9px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,.12)}
+.hbg svg{width:18px;height:18px;stroke:var(--resp);stroke-width:2;fill:none}
+
+/* SIDEBAR */
+.sb{width:var(--sw);background:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;border-right:1px solid var(--brd);transition:transform .25s ease}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.logo-w{display:flex;align-items:center;gap:10px}
+.logo-box{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:linear-gradient(135deg,var(--resp),var(--resp2));overflow:hidden}
+.logo-box span{font-size:14px;font-weight:900;color:#fff;letter-spacing:-1px}
+.logo-hem{font-size:19px;font-weight:900;color:var(--resp);letter-spacing:-1px;line-height:1}
+.logo-bs{font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:1px}
+.resp-badge{margin:12px 14px;background:linear-gradient(135deg,var(--resp-bg),#E8F5E9);border:1px solid #d8b4e2;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.resp-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--resp),var(--resp2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0;border:2px solid rgba(255,255,255,.5)}
+.resp-info-lbl{font-size:9px;font-weight:700;color:var(--resp);text-transform:uppercase;letter-spacing:.8px}
+.resp-info-name{font-size:12px;font-weight:700;color:var(--txt);margin-top:1px}
+.filiere-chip{margin:0 14px 8px;background:linear-gradient(135deg,var(--resp),var(--resp2));border-radius:9px;padding:8px 12px;display:flex;align-items:center;gap:8px}
+.filiere-chip-ico{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.filiere-chip-ico svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2}
+.filiere-chip-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.6px}
+.filiere-chip-name{font-size:13px;font-weight:800;color:#fff}
+.sb-nav{flex:1;padding:6px 0;overflow-y:auto}
+.sb-section{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:10px 22px 4px}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:12px;color:#5a6478;cursor:pointer;transition:all .15s;text-decoration:none;border-radius:10px;margin:2px 10px}
+.ni-l{display:flex;align-items:center;gap:10px}
+.ni:hover{background:#F3EBFF;color:var(--resp)}
+.ni.active{background:var(--resp);color:#fff;font-weight:600;box-shadow:0 3px 12px rgba(123,45,139,.3)}
+.ni.active svg{stroke:#fff}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.ni-badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:9px;font-weight:700;flex-shrink:0}
+.sb-bot{padding:14px 16px;border-top:1px solid var(--brd);flex-shrink:0}
+.sb-school{text-align:center;font-size:12px;font-weight:700;color:var(--txt)}
+.sb-school-sub{text-align:center;font-size:10px;color:var(--muted);margin-bottom:2px}
+.sb-ver{text-align:center;font-size:10px;color:#c0c8d4;margin-bottom:10px}
+.logout{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px;color:var(--red);cursor:pointer;border-radius:8px;transition:background .15s;font-weight:600}
+.logout:hover{background:var(--red-bg)}
+.logout svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--brd);padding:0 24px;display:flex;align-items:center;height:var(--th);position:sticky;top:0;z-index:50;gap:12px}
+.top-title-area{flex:1}
+.top-brand-title{font-size:20px;font-weight:800;color:var(--txt);letter-spacing:-.5px;line-height:1}
+.top-brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.top-r{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.top-bell{position:relative;cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--brd);background:#F8FAFF;transition:all .15s}
+.top-bell:hover{border-color:var(--resp);background:var(--resp-bg)}
+.top-bell svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.top-bell-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.top-filiere-tag{display:flex;align-items:center;gap:6px;padding:6px 14px;background:var(--resp-bg);border:1px solid #d8b4e2;border-radius:22px;font-size:12px;font-weight:700;color:var(--resp)}
+.top-filiere-tag svg{width:13px;height:13px;stroke:var(--resp);fill:none;stroke-width:2}
+.top-date{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);border:1px solid var(--brd);border-radius:8px;padding:6px 12px;background:#F8FAFF}
+.top-date svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2}
+.top-divider{width:1px;height:30px;background:var(--brd)}
+.top-user{display:flex;align-items:center;gap:10px;cursor:pointer;padding:5px 8px;border-radius:10px;transition:background .15s}
+.top-user:hover{background:#F5F7FF}
+.top-av{width:38px;height:38px;border-radius:50%;border:2px solid var(--brd);flex-shrink:0;background:linear-gradient(135deg,var(--resp),var(--resp2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.top-user-info strong{display:block;font-size:12.5px;font-weight:700;color:var(--txt)}
+.top-user-info span{font-size:10px;color:var(--muted)}
+
+/* PAGE */
+.page{display:none}.page.active{display:block}
+.cnt{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-hd-l h1{font-size:22px;font-weight:800;color:var(--txt);letter-spacing:-.5px}
+.page-hd-l p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.page-hd-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* GREETING */
+.greeting-bar{background:linear-gradient(135deg,#7B2D8B 0%,#9B5DE5 55%,#4361EE 100%);border-radius:var(--radius);padding:24px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(123,45,139,.35);position:relative;overflow:hidden}
+.greeting-bar::before{content:'';position:absolute;top:-40px;right:140px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.05)}
+.greeting-bar::after{content:'';position:absolute;bottom:-50px;right:80px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.04)}
+.greeting-l h1{font-size:22px;font-weight:800;margin-bottom:4px}
+.greeting-l p{font-size:12px;opacity:.85}
+.greeting-filiere{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);border-radius:10px;padding:6px 14px;margin-top:10px;font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
+.greeting-r{display:flex;gap:14px;position:relative;z-index:1}
+.greeting-stat{text-align:center;background:rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2)}
+.greeting-stat-val{font-size:22px;font-weight:800}
+.greeting-stat-lbl{font-size:10px;opacity:.85;margin-top:2px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sc{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.sc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(123,45,139,.1)}
+.sc-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.sc-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.sc-lbl{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.sc-val{font-size:30px;font-weight:800;line-height:1;color:var(--txt)}
+.sc-sub{font-size:10.5px;font-weight:600;margin-top:6px}
+.sc-accent{position:absolute;bottom:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.06;transform:translate(20px,20px)}
+
+/* LIVE */
+.live-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:12px;background:#EDFBF1;color:var(--green)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse-dot 1.5s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Poppins',sans-serif;transition:all .15s;text-decoration:none}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.btn-primary{background:var(--resp);color:#fff;box-shadow:0 3px 12px rgba(123,45,139,.3)}
+.btn-primary:hover{background:var(--resp-d);transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--txt);border:1px solid var(--brd)}
+.btn-outline:hover{border-color:var(--resp);color:var(--resp);background:var(--resp-bg)}
+.btn-sm{padding:6px 12px;font-size:11px}
+
+/* CARD */
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);overflow:hidden;box-shadow:var(--shadow)}
+.ch{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.ct{font-size:13px;font-weight:700;color:var(--txt)}
+.ct-sub{font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.vl{font-size:11px;color:var(--resp);font-weight:600;cursor:pointer;text-decoration:none;border:none;background:none;font-family:'Poppins',sans-serif}
+.vl:hover{text-decoration:underline}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--brd);font-size:10px;text-transform:uppercase;letter-spacing:.4px;background:#FAFBFF;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid #f4f6fd;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fdf5ff}
+.stu-cell{display:flex;align-items:center;gap:10px}
+.stu-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--resp),var(--resp2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;flex-shrink:0}
+.stu-name{font-weight:600;font-size:12px;color:var(--txt)}
+.stu-sub{font-size:10px;color:var(--muted)}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-orange{background:var(--orange-bg);color:var(--orange)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-gray{background:#f4f6fb;color:var(--muted)}
+.badge-purple{background:var(--resp-bg);color:var(--resp)}
+.badge-yellow{background:var(--yellow-bg);color:#8B6000}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:12px}
+.prog-header{display:flex;justify-content:space-between;margin-bottom:6px;font-size:11.5px}
+.prog-lbl{font-weight:600;color:var(--txt)}
+.prog-pct{font-weight:700}
+.prog-bar{height:9px;background:#F3EBFF;border-radius:20px;overflow:hidden}
+.prog-fill{height:100%;border-radius:20px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* APPEL ROW */
+.appel-row{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;border-bottom:1px solid #f4f6fd;gap:12px;transition:background .15s}
+.appel-row:hover{background:#fdf5ff}
+.appel-row:last-child{border-bottom:none}
+
+/* ALRT ITEM */
+.alrt-item{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #f4f6fd;transition:background .15s}
+.alrt-item:hover{background:#fdf5ff}
+.alrt-item:last-child{border-bottom:none}
+.alrt-l{flex:1}
+.alrt-name{font-weight:700;font-size:12px;color:var(--txt)}
+.alrt-sub{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* MATIERE CARD */
+.mat-card{background:#fff;border-radius:12px;border:1px solid var(--brd);padding:16px;transition:all .2s;box-shadow:var(--shadow)}
+.mat-card:hover{box-shadow:0 6px 20px rgba(123,45,139,.12);transform:translateY(-2px)}
+.mat-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.mat-name{font-size:13px;font-weight:800;color:var(--txt)}
+.mat-info{font-size:10.5px;color:var(--muted);margin-top:3px}
+.mat-pct{font-size:22px;font-weight:800}
+.mat-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mat-stat{text-align:center;padding:8px 4px;background:#F8FAFF;border-radius:8px;border:1px solid var(--brd)}
+.mat-stat-val{font-size:16px;font-weight:800;color:var(--txt)}
+.mat-stat-lbl{font-size:9px;color:var(--muted);margin-top:1px}
+
+/* EMPTY */
+.empty{padding:36px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.empty-ico{width:54px;height:54px;border-radius:50%;background:#F3EBFF;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.empty-ico svg{width:24px;height:24px;stroke:#d8b4e2;fill:none;stroke-width:1.5}
+.empty-t{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:5px}
+.empty-s{font-size:12px;color:var(--muted)}
+
+/* PULSE */
+.pulse{display:inline-block;width:60px;height:14px;background:linear-gradient(90deg,#f3ebff 25%,#e8d5f5 50%,#f3ebff 75%);background-size:200% 100%;animation:sk 1.4s infinite;border-radius:4px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* SENDING */
+.sending-ov{display:none;position:fixed;inset:0;background:rgba(26,26,46,.75);z-index:400;align-items:center;justify-content:center;flex-direction:column;gap:16px;backdrop-filter:blur(6px)}
+.sending-ov.show{display:flex}
+.spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sending-txt{color:#fff;font-size:14px;font-weight:600}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:12px 18px;border-radius:12px;font-size:12px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:500;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke-width:2.5}
+.toast.success{background:#0f2b1a}.toast.success svg{stroke:var(--green)}
+.toast.error{background:#2b0f1a}.toast.error svg{stroke:var(--red)}
+.toast.info{background:#1a0f2b}.toast.info svg{stroke:var(--resp2)}
+
+/* RESPONSIVE */
+@media(max-width:899px){
+  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
+  .main{margin-left:0}.top{padding-left:60px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .greeting-r{display:none}
+}
+@media(max-width:599px){
+  .stats-row{grid-template-columns:1fr 1fr}.cnt{padding:12px}
+  table th:nth-child(n+5),table td:nth-child(n+5){display:none}
+}
+</style>
+</head>
+<body>
+
+<button class="hbg" id="hbg"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+<div id="ov"></div>
+<div class="sending-ov" id="sendingOv"><div class="spinner"></div><div class="sending-txt" id="sendingTxt">Chargement...</div></div>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="logo-w">
+      <div class="logo-box"><span>HEM</span></div>
+      <div><div class="logo-hem">HEM</div><div class="logo-bs">BUSINESS SCHOOL</div></div>
+    </div>
+  </div>
+  <div class="resp-badge">
+    <div class="resp-av" id="sbInit">RF</div>
+    <div>
+      <div class="resp-info-lbl">Resp. Filière</div>
+      <div class="resp-info-name" id="sbName">Chargement...</div>
+    </div>
+  </div>
+  <!-- FILIERE CHIP -->
+  <div class="filiere-chip" id="filiereSidebarChip">
+    <div class="filiere-chip-ico"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+    <div>
+      <div class="filiere-chip-lbl">Ma filière</div>
+      <div class="filiere-chip-name" id="filiereChipName">—</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Mes missions</div>
+    <a class="ni active" id="nav-dashboard" href="#" onclick="showPage('dashboard');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tableau de bord</div>
+    </a>
+    <a class="ni" id="nav-filiere" href="#" onclick="showPage('filiere');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Voir ma filière</div>
+    </a>
+    <a class="ni" id="nav-absences" href="#" onclick="showPage('absences');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Absences filière</div>
+      <div class="ni-badge" id="absBadge" style="display:none">0</div>
+    </a>
+    <a class="ni" id="nav-avancement" href="#" onclick="showPage('avancement');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Avancement filière</div>
+    </a>
+    <a class="ni" id="nav-alertes" href="#" onclick="showPage('alertes');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Alertes seuils</div>
+      <div class="ni-badge" id="alertBadge" style="display:none">0</div>
+    </a>
+    <a class="ni" id="nav-appels" href="#" onclick="showPage('appels');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>Appels non faits</div>
+      <div class="ni-badge" id="appelBadge" style="display:none">0</div>
+    </a>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-school">HEM Business School</div>
+    <div class="sb-school-sub">Responsable Filière</div>
+    <div class="sb-ver">Version 2.0.0</div>
+    <div class="logout" onclick="handleLogout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Se déconnecter
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="top">
+    <div class="top-title-area">
+      <div class="top-brand-title" id="pageTitle">Tableau de bord</div>
+      <div class="top-brand-sub" id="pageSub">Suivi de ma filière</div>
+    </div>
+    <div class="top-filiere-tag" id="topFiliereTag">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span id="topFiliereName">—</span>
+    </div>
+    <div class="top-r">
+      <div class="top-bell" onclick="showPage('alertes')" title="Alertes seuils">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="top-bell-badge" id="bellCount">0</div>
+      </div>
+      <div class="top-divider"></div>
+      <div class="top-date">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="topDate"></span>
+      </div>
+      <div class="top-divider"></div>
+      <div class="top-user">
+        <div class="top-av"><span id="uInit">RF</span></div>
+        <div class="top-user-info"><strong id="uName">Responsable</strong><span id="uRole">Resp. Filière</span></div>
+        <span style="color:var(--muted);font-size:10px">▾</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE DASHBOARD ══════════ -->
+  <div class="page active cnt" id="pageDashboard">
+    <div class="greeting-bar">
+      <div class="greeting-l">
+        <h1>Bonjour, <span id="respFirstName">Responsable</span> 👋</h1>
+        <p id="dashDate">—</p>
+        <div class="greeting-filiere">
+          <svg style="width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Filière : <span id="greetFiliere">—</span>
+        </div>
+      </div>
+      <div class="greeting-r">
+        <div class="greeting-stat"><div class="greeting-stat-val" id="greetEtu">—</div><div class="greeting-stat-lbl">Étudiants</div></div>
+        <div class="greeting-stat"><div class="greeting-stat-val" id="greetAbs">—</div><div class="greeting-stat-lbl">Absences aujourd'hui</div></div>
+        <div class="greeting-stat"><div class="greeting-stat-val" id="greetAlert">—</div><div class="greeting-stat-lbl">Alertes actives</div></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="sc" onclick="showPage('filiere')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--resp-bg)"><svg style="stroke:var(--resp)" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="sc-lbl">Étudiants dans ma filière</div>
+        <div class="sc-val" id="statEtu">—</div>
+        <div class="sc-sub" style="color:var(--resp)" id="statEtuSub">actifs</div>
+        <div class="sc-accent" style="background:var(--resp)"></div>
+      </div>
+      <div class="sc" onclick="showPage('absences')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+        <div class="sc-lbl">Absences aujourd'hui</div>
+        <div class="sc-val" id="statAbsJour">—</div>
+        <div class="sc-sub" style="color:var(--orange)">dans ma filière</div>
+        <div class="sc-accent" style="background:var(--orange)"></div>
+      </div>
+      <div class="sc" onclick="showPage('alertes')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--red-bg)"><svg style="stroke:var(--red)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+        <div class="sc-lbl">Alertes seuils</div>
+        <div class="sc-val" id="statAlertes">—</div>
+        <div class="sc-sub" style="color:var(--red)">étudiants concernés</div>
+        <div class="sc-accent" style="background:var(--red)"></div>
+      </div>
+      <div class="sc" onclick="showPage('appels')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--yellow-bg)"><svg style="stroke:var(--yellow)" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg></div>
+        <div class="sc-lbl">Appels non faits</div>
+        <div class="sc-val" id="statAppels">—</div>
+        <div class="sc-sub" style="color:var(--yellow)">séances en attente</div>
+        <div class="sc-accent" style="background:var(--yellow)"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- ABSENCES RECENTES -->
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">📋 Absences récentes — Ma filière</div><div class="ct-sub" id="dashAbsSub">—</div></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+              <button class="vl" onclick="showPage('absences')">Voir tout →</button>
+            </div>
+          </div>
+          <div id="dashAbsences"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+        </div>
+
+        <!-- AVANCEMENT RAPIDE -->
+        <div class="card">
+          <div class="ch">
+            <div class="ct">📈 Avancement formation — Ma filière</div>
+            <button class="vl" onclick="showPage('avancement')">Détails →</button>
+          </div>
+          <div style="padding:16px 18px" id="dashAvancement"><div class="empty" style="padding:16px"><div class="empty-s">Chargement...</div></div></div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- ALERTES RESUME -->
+        <div class="card" style="border-color:#e8c4f0">
+          <div class="ch" style="background:#fdf5ff;border-bottom-color:#e8c4f0">
+            <div class="ct" style="color:var(--resp)">🚨 Top alertes seuils</div>
+            <button class="vl" onclick="showPage('alertes')">Voir tout →</button>
+          </div>
+          <div id="dashAlertes"><div class="empty" style="padding:20px"><div class="empty-s">Chargement...</div></div></div>
+        </div>
+
+        <!-- APPELS NON FAITS RESUME -->
+        <div class="card" style="border-color:#FFD9B8">
+          <div class="ch" style="background:#FFF8F2;border-bottom-color:#FFD9B8">
+            <div class="ct" style="color:var(--orange)">⏰ Appels non faits</div>
+            <button class="vl" onclick="showPage('appels')">Voir tout →</button>
+          </div>
+          <div id="dashAppels"><div class="empty" style="padding:20px"><div class="empty-s">Chargement...</div></div></div>
+        </div>
+
+        <!-- CHART MENSUEL -->
+        <div class="card">
+          <div class="ch"><div class="ct">📊 Absences ce mois</div></div>
+          <div style="padding:14px 16px;height:180px"><canvas id="dashChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE VOIR MA FILIÈRE ══════════ -->
+  <div class="page cnt" id="pageFiliere">
+    <div class="page-hd">
+      <div class="page-hd-l">
+        <h1>Ma filière — <span id="filierePageTitle" style="color:var(--resp)">—</span></h1>
+        <p>Liste complète des étudiants inscrits dans ma filière</p>
+      </div>
+      <div class="page-hd-r">
+        <input type="text" id="searchFil" placeholder="🔍 Rechercher un étudiant..." oninput="loadFiliereStudents()" style="padding:7px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;outline:none;background:#fff;width:220px">
+      </div>
+    </div>
+    <div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sc"><div class="sc-ico" style="background:var(--resp-bg)"><svg style="stroke:var(--resp)" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="sc-lbl">Total étudiants</div><div class="sc-val" id="filEtuTotal">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sc-lbl">Statut normal</div><div class="sc-val" id="filEtuNormal">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="sc-lbl">En alerte</div><div class="sc-val" id="filEtuAlerte">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--red-bg)"><svg style="stroke:var(--red)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="sc-lbl">Critique (20+)</div><div class="sc-val" id="filEtuCrit">—</div></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct">👥 Étudiants de la filière <span id="filiereTitleTable" style="color:var(--resp)">—</span></div>
+        <select id="sortEtu" style="padding:6px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11px;font-family:'Poppins',sans-serif;outline:none;background:#F8FAFF" onchange="loadFiliereStudents()">
+          <option value="name">Trier par nom</option>
+          <option value="abs_desc">Plus d'absences</option>
+          <option value="abs_asc">Moins d'absences</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr>
+          <th>#</th><th>Étudiant</th><th>Code apogée</th><th>Absences totales</th><th>Retards</th><th>Statut</th>
+        </tr></thead><tbody id="filTbody"><tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE ABSENCES FILIÈRE ══════════ -->
+  <div class="page cnt" id="pageAbsences">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Absences — <span id="absFiliereName" style="color:var(--resp)">Ma filière</span></h1><p>Suivi en temps réel de l'assiduité</p></div>
+      <div class="page-hd-r">
+        <input type="date" id="absDate" style="padding:7px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;outline:none;background:#fff" onchange="loadAbsences()">
+        <select id="absFilterMat" style="padding:7px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;outline:none;background:#fff" onchange="loadAbsences()">
+          <option value="">Toutes les matières</option>
+        </select>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="sc"><div class="sc-ico" style="background:var(--red-bg)"><svg style="stroke:var(--red)" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div class="sc-lbl">Absents</div><div class="sc-val" id="absStatAbs">—</div><div class="sc-sub" style="color:var(--red)">ce jour</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="sc-lbl">Retards</div><div class="sc-val" id="absStatRet">—</div><div class="sc-sub" style="color:var(--orange)">ce jour</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sc-lbl">Justifiées</div><div class="sc-val" id="absStatJus">—</div><div class="sc-sub" style="color:var(--green)">ce jour</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--resp-bg)"><svg style="stroke:var(--resp)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div><div class="sc-lbl">Total ce mois</div><div class="sc-val" id="absStatMois">—</div><div class="sc-sub" style="color:var(--muted)">absences filière</div></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">📋 Registre absences filière</div><div class="ct-sub" id="absDateLabel"></div></div>
+        <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr>
+          <th>Étudiant</th><th>Matière</th><th>Type</th><th>Retard (min)</th><th>Total abs.</th><th>Justifiée</th>
+        </tr></thead><tbody id="absTbody"><tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE AVANCEMENT ══════════ -->
+  <div class="page cnt" id="pageAvancement">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Avancement formation — <span id="avFiliereName" style="color:var(--resp)">Ma filière</span></h1><p>Suivi du syllabus par matière</p></div>
+    </div>
+    <!-- GLOBAL -->
+    <div class="card">
+      <div class="ch"><div class="ct">🎯 Progression globale de la filière</div></div>
+      <div style="padding:16px 18px">
+        <div id="avGlobalStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px"></div>
+        <div style="height:8px;background:#F3EBFF;border-radius:20px;overflow:hidden;margin-bottom:6px">
+          <div id="avGlobalBar" style="height:100%;border-radius:20px;background:linear-gradient(90deg,var(--resp),var(--resp2));transition:width 1.2s ease;width:0%"></div>
+        </div>
+        <div style="height:200px;margin-top:12px"><canvas id="avChart"></canvas></div>
+      </div>
+    </div>
+    <!-- PAR MATIERE -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px" id="avMatieres">
+      <div class="card"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE ALERTES ══════════ -->
+  <div class="page cnt" id="pageAlertes">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Alertes seuils — <span id="alertFiliereName" style="color:var(--resp)">Ma filière</span></h1><p>Étudiants dépassant les seuils d'absence HEM</p></div>
+    </div>
+    <!-- SEUILS OFFICIELS -->
+    <div class="card" style="border-color:#e8c4f0">
+      <div class="ch" style="background:#fdf5ff;border-bottom-color:#e8c4f0">
+        <div class="ct" style="color:var(--resp)">📋 Seuils officiels HEM — Business School</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr)">
+        <div style="padding:14px 12px;border-right:1px solid var(--brd);text-align:center"><div style="font-size:22px;font-weight:800;color:var(--orange)">3</div><div style="font-size:11px;font-weight:700">séances</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Note participation 00/20</div></div>
+        <div style="padding:14px 12px;border-right:1px solid var(--brd);text-align:center"><div style="font-size:22px;font-weight:800;color:var(--orange)">6</div><div style="font-size:11px;font-weight:700">séances</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Note moyenne 00/20</div></div>
+        <div style="padding:14px 12px;border-right:1px solid var(--brd);text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">20</div><div style="font-size:11px;font-weight:700">séances</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Perd 1 rattrapage</div></div>
+        <div style="padding:14px 12px;border-right:1px solid var(--brd);text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">40</div><div style="font-size:11px;font-weight:700">séances</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Perd 2 rattrapages</div></div>
+        <div style="padding:14px 12px;text-align:center"><div style="font-size:22px;font-weight:800;color:#7B0000">72</div><div style="font-size:11px;font-weight:700">séances</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Redoublant automatique</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct">🚨 Étudiants en alerte dans ma filière</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select id="alertFilter" style="padding:6px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11px;font-family:'Poppins',sans-serif;outline:none;background:#F8FAFF" onchange="loadAlertes()">
+            <option value="">Tous les seuils</option>
+            <option value="72">Redoublant (72+)</option>
+            <option value="40">Critique (40+)</option>
+            <option value="20">Sérieux (20+)</option>
+            <option value="6">Alerte (6+)</option>
+            <option value="3">Attention (3+)</option>
+          </select>
+          <span id="alertesCount" style="font-size:11px;color:var(--muted)"></span>
+        </div>
+      </div>
+      <div id="alertesContainer"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE APPELS NON FAITS ══════════ -->
+  <div class="page cnt" id="pageAppels">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Appels non faits — <span id="appelsFiliereName" style="color:var(--resp)">Ma filière</span></h1><p>Séances sans enregistrement d'appel dans ma filière</p></div>
+      <div class="page-hd-r">
+        <input type="date" id="appelsDate" style="padding:7px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;outline:none;background:#fff" onchange="loadAppels()">
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">⏰ Séances sans appel</div><span id="appelsCount" style="font-size:11px;color:var(--muted)"></span></div>
+      <div id="appelsContainer"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="toast" id="toast"><svg id="toastIco" viewBox="0 0 24 24"></svg><span id="toastMsg"></span></div>
+
+<script>
+/* ═══════════════
+   CONFIG
+═══════════════ */
+const API = 'http://localhost:8888/absence-management-app/backend/api/index.php?route=';
+let currentUser = null;
+let myFiliere = null;  // {id, name, campus, ...}
+let myMatieres = [];
+
+function getToken(){ return localStorage.getItem('token')||sessionStorage.getItem('token')||''; }
+
+async function apiFetch(route, opts={}){
+  const token = getToken();
+  const url = API + route + '&token=' + encodeURIComponent(token);
+  try{
+    const r = await fetch(url,{...opts,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  }catch(e){ console.warn('[API]',route,e.message); return null; }
+}
+
+/* ═══════════════
+   INIT
+═══════════════ */
+async function initUser(){
+  try{
+    const u = JSON.parse(localStorage.getItem('user')||sessionStorage.getItem('user')||'{}');
+    if(!u||!u.id){ window.location.href='login.html'; return; }
+    currentUser = u;
+    const fn=u.first_name||'Responsable', ln=u.last_name||'Filière';
+    const init=(fn[0]+ln[0]).toUpperCase();
+    document.getElementById('uName').textContent     = fn+' '+ln;
+    document.getElementById('uInit').textContent     = init;
+    document.getElementById('sbInit').textContent    = init;
+    document.getElementById('sbName').textContent    = fn+' '+ln;
+    document.getElementById('respFirstName').textContent = fn;
+  }catch(e){
+    currentUser={id:1,first_name:'Responsable',last_name:'Filière',role:'group_manager',filiere_id:1};
+    document.getElementById('respFirstName').textContent='Responsable';
+  }
+
+  // Charger la filière assignée
+  await loadMyFiliere();
+}
+
+async function loadMyFiliere(){
+  // Récupérer la filière du responsable depuis son profil ou une route dédiée
+  const filiereId = currentUser.filiere_id || currentUser.group_id;
+  let d = null;
+  if(filiereId){
+    d = await apiFetch('filieres&id='+filiereId);
+    myFiliere = d ? (d.data||d) : null;
+  }
+  // Fallback: charger toutes les filières et prendre la première assignée
+  if(!myFiliere){
+    const all = await apiFetch('filieres');
+    const list = all ? (Array.isArray(all)?all:(all.data||[])) : [];
+    myFiliere = list[0] || {id:1,name:'GLSI-3',campus:'Casablanca ES'};
+  }
+
+  // Charger les matières de la filière
+  const mRes = await apiFetch('subjects&filiere_id='+myFiliere.id);
+  myMatieres = mRes ? (Array.isArray(mRes)?mRes:(mRes.data||[])) : [];
+
+  // Mettre à jour tous les affichages filière
+  updateFiliereDisplays();
+}
+
+function updateFiliereDisplays(){
+  if(!myFiliere) return;
+  const name = myFiliere.name || '—';
+  ['filiereChipName','topFiliereName','greetFiliere',
+   'filierePageTitle','filiereTitleTable','absFiliereName',
+   'avFiliereName','alertFiliereName','appelsFiliereName'
+  ].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=name; });
+
+  // Populate matières selects
+  const matOpts = '<option value="">Toutes les matières</option>'+myMatieres.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  ['absFilterMat'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=matOpts; });
+}
+
+function setDate(){
+  const now=new Date();
+  document.getElementById('topDate').textContent=now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dashDate').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const today=now.toISOString().split('T')[0];
+  document.getElementById('absDate').value=today;
+  document.getElementById('appelsDate').value=today;
+  document.getElementById('absDateLabel').textContent='Date : '+now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+
+/* ═══════════════
+   NAVIGATION
+═══════════════ */
+const PAGE_META = {
+  dashboard:  {t:'Tableau de bord',          s:'Suivi de ma filière'},
+  filiere:    {t:'Voir ma filière',           s:'Liste des étudiants inscrits'},
+  absences:   {t:'Absences filière',          s:"Suivi en temps réel de l'assiduité"},
+  avancement: {t:'Avancement formation',      s:'Suivi du syllabus par matière'},
+  alertes:    {t:'Alertes seuils',            s:'Étudiants dépassant les seuils HEM'},
+  appels:     {t:'Appels non faits',          s:'Séances sans enregistrement'},
+};
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('page'+name.charAt(0).toUpperCase()+name.slice(1));
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const nav=document.getElementById('nav-'+name); if(nav) nav.classList.add('active');
+  const m=PAGE_META[name];
+  if(m){ document.getElementById('pageTitle').textContent=m.t; document.getElementById('pageSub').textContent=m.s; }
+  if(window.innerWidth<900){ document.getElementById('sb').classList.remove('open'); document.getElementById('ov').classList.remove('show'); }
+  if(name==='filiere')    loadFiliereStudents();
+  if(name==='absences')   loadAbsences();
+  if(name==='avancement') loadAvancement();
+  if(name==='alertes')    loadAlertes();
+  if(name==='appels')     loadAppels();
+}
+
+/* ═══════════════
+   DASHBOARD
+═══════════════ */
+async function loadDashboard(){
+  if(!myFiliere) return;
+  const fid   = myFiliere.id;
+  const today = new Date().toISOString().split('T')[0];
+
+  const [etuRes, absRes, appelsRes, alertsRes] = await Promise.all([
+    apiFetch('students&filiere_id='+fid),
+    apiFetch('absences&filiere_id='+fid+'&date='+today),
+    apiFetch('sessions&filiere_id='+fid+'&date='+today+'&no_appel=1'),
+    apiFetch('stats&sub=alerts&filiere_id='+fid),
+  ]);
+
+  const etuList    = etuRes    ? (Array.isArray(etuRes)   ?etuRes   :(etuRes.data||[]))    : [];
+  const absList    = absRes    ? (Array.isArray(absRes)   ?absRes   :(absRes.data||[]))    : [];
+  const appelsList = appelsRes ? (Array.isArray(appelsRes)?appelsRes:(appelsRes.data||[])) : [];
+  const alerts     = alertsRes ? (Array.isArray(alertsRes)?alertsRes:(alertsRes.data||[])) : [];
+
+  const absCount = absList.filter(a=>a.is_absent).length;
+
+  // Stats
+  document.getElementById('statEtu').textContent     = etuList.length;
+  document.getElementById('statAbsJour').textContent = absCount;
+  document.getElementById('statAlertes').textContent = alerts.length;
+  document.getElementById('statAppels').textContent  = appelsList.length;
+  document.getElementById('greetEtu').textContent    = etuList.length;
+  document.getElementById('greetAbs').textContent    = absCount;
+  document.getElementById('greetAlert').textContent  = alerts.length;
+
+  // Badges nav
+  if(absCount>0){ document.getElementById('absBadge').textContent=absCount; document.getElementById('absBadge').style.display=''; }
+  if(alerts.length>0){ document.getElementById('alertBadge').textContent=alerts.length; document.getElementById('alertBadge').style.display=''; document.getElementById('bellCount').textContent=alerts.length; }
+  if(appelsList.length>0){ document.getElementById('appelBadge').textContent=appelsList.length; document.getElementById('appelBadge').style.display=''; }
+
+  // Sous-titre absences
+  document.getElementById('dashAbsSub').textContent = 'Filière '+myFiliere.name+' — '+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+  renderDashAbsences(absList);
+  renderDashAlertes(alerts);
+  renderDashAppels(appelsList);
+  renderDashAvancement();
+  renderDashChart(absList);
+}
+
+function renderDashAbsences(list){
+  const el=document.getElementById('dashAbsences');
+  const recent=list.filter(a=>a.is_absent||a.delay_minutes>0).slice(0,6);
+  if(!recent.length){ el.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t" style="color:var(--green)">✅ Aucune absence aujourd\'hui</div></div>'; return; }
+  el.innerHTML=`<table>
+    <thead><tr><th>Étudiant</th><th>Matière</th><th>Type</th><th>Total abs.</th><th>Justifiée</th></tr></thead>
+    <tbody>${recent.map(a=>{
+      const isAbs=a.is_absent;
+      return `<tr>
+        <td><div class="stu-cell"><div class="stu-av">${((a.student_name||'??').split(' ').map(w=>w[0]||'').join('')).substring(0,2).toUpperCase()}</div><div class="stu-name">${a.student_name||'—'}</div></div></td>
+        <td style="font-size:11.5px;font-weight:600">${a.subject_name||'—'}</td>
+        <td><span class="badge ${isAbs?'badge-red':'badge-orange'}">${isAbs?'Absent':'Retard'}</span></td>
+        <td><span style="font-weight:800;color:${(a.total_absences||0)>=6?'var(--red)':'var(--txt)'}">${a.total_absences||0}</span></td>
+        <td><span class="badge ${a.is_justified?'badge-green':'badge-gray'}">${a.is_justified?'Oui':'Non'}</span></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+function renderDashAlertes(alerts){
+  const el=document.getElementById('dashAlertes');
+  if(!alerts.length){ el.innerHTML='<div class="empty" style="padding:16px"><div class="empty-ico" style="width:36px;height:36px;margin-bottom:8px"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-s" style="color:var(--green);font-weight:600">✅ Aucune alerte</div></div>'; return; }
+  el.innerHTML=alerts.slice(0,5).map(a=>{
+    const abs=a.absence_count||0;
+    const cfg=abs>=20?{e:'🔴',c:'var(--red)'}:abs>=6?{e:'🟠',c:'var(--orange)'}:{e:'⚠️',c:'#8B6000'};
+    return `<div class="alrt-item">
+      <div style="font-size:16px">${cfg.e}</div>
+      <div class="alrt-l"><div class="alrt-name">${a.student_name||'—'}</div><div class="alrt-sub">${a.subject_name||'—'}</div></div>
+      <div style="font-size:14px;font-weight:800;color:${cfg.c}">${abs}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDashAppels(list){
+  const el=document.getElementById('dashAppels');
+  if(!list.length){ el.innerHTML='<div class="empty" style="padding:16px"><div class="empty-s" style="color:var(--green);font-weight:600">✅ Tous les appels faits</div></div>'; return; }
+  el.innerHTML=list.slice(0,3).map(a=>`
+    <div class="appel-row">
+      <div>
+        <div style="font-weight:700;font-size:11.5px">${a.subject_name||'—'}</div>
+        <div style="font-size:10px;color:var(--muted)">${a.professor_name||'—'} · ${a.start_time||'—'}–${a.end_time||'—'}</div>
+      </div>
+      <span class="badge badge-orange">Non enregistré</span>
+    </div>`).join('');
+}
+
+async function renderDashAvancement(){
+  const d=await apiFetch('stats&sub=avancement&filiere_id='+myFiliere.id);
+  const list=d?(Array.isArray(d)?d:(d.data||[])):myMatieres.map(m=>({subject_name:m.name,done_sessions:0,total_sessions:20,progress_percent:0}));
+  const el=document.getElementById('dashAvancement');
+  el.innerHTML=list.slice(0,4).map(m=>{
+    const pct=m.progress_percent||0;
+    const c=pct>=80?'var(--green)':pct>=50?'var(--resp)':'var(--orange)';
+    return `<div class="prog-wrap">
+      <div class="prog-header"><span class="prog-lbl">${m.subject_name||'—'}</span><span style="font-weight:700;color:${c}">${m.done_sessions||0}/${m.total_sessions||0}</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderDashChart(absList){
+  const ctx=document.getElementById('dashChart'); if(!ctx) return;
+  if(window._dc) window._dc.destroy();
+  // Grouper par matière
+  const byMat={};
+  absList.filter(a=>a.is_absent).forEach(a=>{ const n=a.subject_name||'?'; byMat[n]=(byMat[n]||0)+1; });
+  const labels=Object.keys(byMat); const vals=Object.values(byMat);
+  if(!labels.length){ ctx.parentElement.innerHTML='<div class="empty" style="padding:16px"><div class="empty-s">Aucune absence aujourd\'hui</div></div>'; return; }
+  window._dc=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels,datasets:[{data:vals,backgroundColor:['#7B2D8B','#9B5DE5','#4361EE','#2DC653','#FF6B2B','#F72585'],borderWidth:0,hoverOffset:4}]},
+    options:{plugins:{legend:{display:true,position:'bottom',labels:{font:{family:'Poppins',size:10},padding:8}}},cutout:'60%',responsive:true,maintainAspectRatio:false}
+  });
+}
+
+/* ═══════════════
+   VOIR MA FILIÈRE
+═══════════════ */
+async function loadFiliereStudents(){
+  if(!myFiliere) return;
+  const search=document.getElementById('searchFil').value;
+  const sort  =document.getElementById('sortEtu').value;
+  let route='students&filiere_id='+myFiliere.id;
+  if(search) route+='&search='+encodeURIComponent(search);
+
+  document.getElementById('filTbody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr>';
+
+  const d=await apiFetch(route);
+  let list=d?(Array.isArray(d)?d:(d.data||[])):[];
+
+  // Trier
+  if(sort==='abs_desc') list=[...list].sort((a,b)=>(b.absence_count||0)-(a.absence_count||0));
+  else if(sort==='abs_asc') list=[...list].sort((a,b)=>(a.absence_count||0)-(b.absence_count||0));
+  else list=[...list].sort((a,b)=>(a.last_name||'').localeCompare(b.last_name||''));
+
+  // Stats
+  document.getElementById('filEtuTotal').textContent  = list.length;
+  document.getElementById('filEtuNormal').textContent = list.filter(s=>(s.absence_count||0)<3).length;
+  document.getElementById('filEtuAlerte').textContent = list.filter(s=>(s.absence_count||0)>=3&&(s.absence_count||0)<20).length;
+  document.getElementById('filEtuCrit').textContent   = list.filter(s=>(s.absence_count||0)>=20).length;
+
+  if(!list.length){
+    document.getElementById('filTbody').innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-t">Aucun étudiant trouvé</div></div></td></tr>';
+    return;
+  }
+
+  document.getElementById('filTbody').innerHTML=list.map((s,i)=>{
+    const abs=s.absence_count||0, ret=s.delay_count||0;
+    const st=abs>=20?{cl:'badge-red',lb:'Critique'}:abs>=6?{cl:'badge-orange',lb:'Alerte'}:abs>=3?{cl:'badge-yellow',lb:'Attention'}:{cl:'badge-green',lb:'Normal'};
+    const name=(s.first_name||'')+' '+(s.last_name||'');
+    return `<tr>
+      <td style="color:var(--muted);font-size:11px;font-weight:700">${i+1}</td>
+      <td><div class="stu-cell"><div class="stu-av">${((s.first_name||'?')[0]+(s.last_name||'?')[0]).toUpperCase()}</div><div><div class="stu-name">${name}</div><div class="stu-sub">${s.code_apogee||'—'}</div></div></div></td>
+      <td><span style="font-family:monospace;background:#F3EBFF;padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:700;color:var(--resp)">${s.code_apogee||'—'}</span></td>
+      <td><span style="font-size:14px;font-weight:800;color:${abs>=20?'var(--red)':abs>=6?'var(--orange)':'var(--txt)'}">${abs}</span></td>
+      <td><span style="font-size:13px;font-weight:700;color:${ret>0?'var(--orange)':'var(--muted)'}">${ret}</span></td>
+      <td><span class="badge ${st.cl}">${st.lb}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════
+   ABSENCES
+═══════════════ */
+async function loadAbsences(){
+  if(!myFiliere) return;
+  const date=document.getElementById('absDate').value;
+  const mat =document.getElementById('absFilterMat').value;
+  let route='absences&filiere_id='+myFiliere.id+'&date='+date;
+  if(mat) route+='&subject_id='+mat;
+
+  document.getElementById('absDateLabel').textContent='Date : '+new Date(date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('absTbody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr>';
+
+  const d=await apiFetch(route);
+  const list=d?(Array.isArray(d)?d:(d.data||[])):[];
+
+  const absC=list.filter(a=>a.is_absent).length;
+  const retC=list.filter(a=>(a.delay_minutes||0)>0&&!a.is_absent).length;
+  const jusC=list.filter(a=>a.is_justified).length;
+  document.getElementById('absStatAbs').textContent = absC;
+  document.getElementById('absStatRet').textContent = retC;
+  document.getElementById('absStatJus').textContent = jusC;
+
+  const dm=await apiFetch('absences&filiere_id='+myFiliere.id+'&month='+date.slice(0,7)+'&count=1');
+  document.getElementById('absStatMois').textContent=dm?.total||list.length;
+
+  if(!list.length){
+    document.getElementById('absTbody').innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t">Aucune absence ce jour</div><div class="empty-s">Tous les étudiants sont présents</div></div></td></tr>';
+    return;
+  }
+  document.getElementById('absTbody').innerHTML=list.map(a=>{
+    const isAbs=a.is_absent;
+    return `<tr>
+      <td><div class="stu-cell"><div class="stu-av">${((a.student_name||'??').split(' ').map(w=>w[0]||'').join('')).substring(0,2).toUpperCase()}</div><div class="stu-name">${a.student_name||'—'}</div></div></td>
+      <td style="font-size:12px;font-weight:600">${a.subject_name||'—'}</td>
+      <td><span class="badge ${isAbs?'badge-red':'badge-orange'}">${isAbs?'Absent':'Retard'}</span></td>
+      <td style="font-size:12px;font-weight:700;color:var(--orange)">${(a.delay_minutes||0)>0?(a.delay_minutes+' min'):'—'}</td>
+      <td><span style="font-weight:800;color:${(a.total_absences||0)>=6?'var(--red)':'var(--txt)'}">${a.total_absences||0}</span></td>
+      <td><span class="badge ${a.is_justified?'badge-green':'badge-gray'}">${a.is_justified?'Justifiée':'Non'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════
+   AVANCEMENT
+═══════════════ */
+async function loadAvancement(){
+  if(!myFiliere) return;
+  const d=await apiFetch('stats&sub=avancement&filiere_id='+myFiliere.id);
+  const list=d?(Array.isArray(d)?d:(d.data||[])):myMatieres.map(m=>({subject_name:m.name,done_sessions:0,total_sessions:20,progress_percent:0,professor_name:'—'}));
+
+  if(!list.length){ document.getElementById('avMatieres').innerHTML='<div class="card"><div class="empty"><div class="empty-t">Aucune matière</div></div></div>'; return; }
+
+  const totalS=list.reduce((a,m)=>a+(m.total_sessions||0),0);
+  const doneS =list.reduce((a,m)=>a+(m.done_sessions||0),0);
+  const pctG  =totalS?Math.round(doneS/totalS*100):0;
+
+  // Global stats
+  document.getElementById('avGlobalStats').innerHTML=`
+    <div style="text-align:center;background:#F8FAFF;border-radius:10px;padding:12px;border:1px solid var(--brd)"><div style="font-size:22px;font-weight:800;color:var(--resp)">${list.length}</div><div style="font-size:10px;color:var(--muted)">Matières</div></div>
+    <div style="text-align:center;background:#F8FAFF;border-radius:10px;padding:12px;border:1px solid var(--brd)"><div style="font-size:22px;font-weight:800;color:var(--blue)">${totalS}</div><div style="font-size:10px;color:var(--muted)">Séances totales</div></div>
+    <div style="text-align:center;background:#F8FAFF;border-radius:10px;padding:12px;border:1px solid var(--brd)"><div style="font-size:22px;font-weight:800;color:var(--green)">${doneS}</div><div style="font-size:10px;color:var(--muted)">Séances effectuées</div></div>
+    <div style="text-align:center;background:linear-gradient(135deg,var(--resp-bg),#E8F5E9);border-radius:10px;padding:12px;border:1px solid #d8b4e2"><div style="font-size:22px;font-weight:800;color:var(--resp)">${pctG}%</div><div style="font-size:10px;color:var(--muted)">Avancement global</div></div>
+  `;
+  document.getElementById('avGlobalBar').style.width=pctG+'%';
+
+  // Bar chart
+  const ctx=document.getElementById('avChart'); if(ctx){
+    if(window._av) window._av.destroy();
+    window._av=new Chart(ctx,{
+      type:'bar',
+      data:{labels:list.map(m=>m.subject_name||'—'),datasets:[
+        {label:'Effectuées',data:list.map(m=>m.done_sessions||0),backgroundColor:'rgba(123,45,139,.7)',borderRadius:6},
+        {label:'Restantes',data:list.map(m=>(m.total_sessions||0)-(m.done_sessions||0)),backgroundColor:'rgba(123,45,139,.15)',borderRadius:6},
+      ]},
+      options:{plugins:{legend:{display:true,labels:{font:{family:'Poppins',size:10},padding:12}}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{family:'Poppins',size:10}}},y:{stacked:true,grid:{color:'#F0F4FF'},ticks:{font:{family:'Poppins',size:10}}}},responsive:true,maintainAspectRatio:false}
+    });
+  }
+
+  // Matière cards
+  const colors=['var(--resp)','var(--blue)','var(--green)','var(--orange)','var(--purple)','var(--red)'];
+  document.getElementById('avMatieres').innerHTML=list.map((m,i)=>{
+    const pct=m.progress_percent||0;
+    const c=colors[i%colors.length];
+    const done=m.done_sessions||0, total=m.total_sessions||0, rest=total-done;
+    return `<div class="mat-card">
+      <div class="mat-header">
+        <div>
+          <div class="mat-name">${m.subject_name||'—'}</div>
+          <div class="mat-info">Professeur : ${m.professor_name||'—'} · ${total}h V.H.</div>
+        </div>
+        <div class="mat-pct" style="color:${c}">${pct}%</div>
+      </div>
+      <div class="prog-bar" style="background:#F3EBFF"><div class="prog-fill" style="width:${pct}%;background:${c}"></div></div>
+      <div class="mat-stats">
+        <div class="mat-stat"><div class="mat-stat-val">${total}</div><div class="mat-stat-lbl">Prévues</div></div>
+        <div class="mat-stat"><div class="mat-stat-val" style="color:var(--green)">${done}</div><div class="mat-stat-lbl">Effectuées</div></div>
+        <div class="mat-stat"><div class="mat-stat-val" style="color:${rest>0?'var(--orange)':'var(--green)'}">${rest}</div><div class="mat-stat-lbl">Restantes</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════
+   ALERTES
+═══════════════ */
+async function loadAlertes(){
+  if(!myFiliere) return;
+  const minAbs=document.getElementById('alertFilter').value;
+  let route='stats&sub=alerts&filiere_id='+myFiliere.id;
+  if(minAbs) route+='&min_absences='+minAbs;
+
+  const d=await apiFetch(route);
+  const alerts=d?(Array.isArray(d)?d:(d.data||[])):[];
+  document.getElementById('alertesCount').textContent=alerts.length+' étudiant(s) en alerte';
+
+  const el=document.getElementById('alertesContainer');
+  if(!alerts.length){
+    el.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t" style="color:var(--green)">✅ Aucun étudiant en alerte</div><div class="empty-s">Tous les étudiants respectent les seuils</div></div>';
+    return;
+  }
+  el.innerHTML=alerts.map(a=>{
+    const abs=a.absence_count||0;
+    const cfg=abs>=72?{e:'🔴',c:'var(--red)',bg:'var(--red-bg)',l:'Redoublant automatique'}
+              :abs>=40?{e:'🔴',c:'var(--red)',bg:'var(--red-bg)',l:'Perd 2 rattrapages'}
+              :abs>=20?{e:'🟠',c:'var(--orange)',bg:'var(--orange-bg)',l:'Perd 1 rattrapage'}
+              :abs>=6?{e:'⚠️',c:'#8B6000',bg:'var(--yellow-bg)',l:'Note moyenne 00/20'}
+              :{e:'💬',c:var(--muted),bg:'#f4f6fb',l:'Note participation 00/20'};
+    return `<div class="alrt-item">
+      <div style="width:40px;height:40px;border-radius:10px;background:${cfg.bg};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${cfg.e}</div>
+      <div class="alrt-l">
+        <div class="alrt-name">${a.student_name||'—'}</div>
+        <div class="alrt-sub">${a.subject_name||'—'} · ${abs} séances d'absence</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:18px;font-weight:800;color:${cfg.c}">${abs}</div>
+        <div style="font-size:10px;color:var(--muted)">${cfg.l}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════
+   APPELS NON FAITS
+═══════════════ */
+async function loadAppels(){
+  if(!myFiliere) return;
+  const date=document.getElementById('appelsDate').value;
+  const d=await apiFetch('sessions&filiere_id='+myFiliere.id+'&date='+date+'&no_appel=1');
+  const list=d?(Array.isArray(d)?d:(d.data||[])):[];
+  document.getElementById('appelsCount').textContent=list.length+' séance(s) sans appel';
+  const el=document.getElementById('appelsContainer');
+  if(!list.length){
+    el.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t" style="color:var(--green)">✅ Tous les appels sont enregistrés</div><div class="empty-s">Aucune séance en attente pour cette date</div></div>';
+    return;
+  }
+  el.innerHTML=list.map(a=>`
+    <div class="appel-row">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:40px;height:40px;border-radius:10px;background:var(--orange-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg style="width:16px;height:16px;stroke:var(--orange);fill:none;stroke-width:2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:12px;color:var(--txt)">${a.subject_name||'—'} · Groupe ${a.group_id||'—'}</div>
+          <div style="font-size:10.5px;color:var(--muted)">${a.professor_name||'—'} · ${a.start_time||'—'}–${a.end_time||'—'}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge badge-orange">⏳ Non enregistré</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══════════════
+   UTILS
+═══════════════ */
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastIco').innerHTML=type==='success'?'<polyline points="20 6 9 17 4 12"/>':type==='info'?'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>':'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  t.className='toast '+type; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+
+function handleLogout(){
+  if(confirm('Voulez-vous vous déconnecter ?')){
+    ['token','user'].forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);});
+    window.location.href='login.html';
+  }
+}
+
+// Hamburger
+const hbg=document.getElementById('hbg'),sb=document.getElementById('sb'),ov=document.getElementById('ov');
+hbg.addEventListener('click',()=>{sb.classList.add('open');ov.classList.add('show');});
+ov.addEventListener('click',()=>{sb.classList.remove('open');ov.classList.remove('show');});
+
+/* ═══════════════
+   START
+═══════════════ */
+async function start(){
+  document.getElementById('sendingTxt').textContent='Chargement de votre filière...';
+  document.getElementById('sendingOv').classList.add('show');
+  setDate();
+  await initUser();
+  document.getElementById('sendingOv').classList.remove('show');
+  await loadDashboard();
+  // Auto-refresh toutes les 60s
+  setInterval(loadDashboard, 60000);
+}
+
+start();
+</script>
+</body>
+</html>

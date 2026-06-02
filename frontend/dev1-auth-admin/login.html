@@ -291,10 +291,14 @@
       storage.setItem('user', JSON.stringify(data.user));
 
       const role = data.user.role;
-      if (role === 'admin' || role === 'assistant' || role === 'responsable') {
+      if (role === 'admin' ) {
         window.location.href = 'admin-dashboard.html';
       } else if (role === 'professor') {
         window.location.href = 'professor-dashboard.html';
+      }else if (role === 'assistant') {
+        window.location.href = 'assistants-dashboard.html';
+      }else if (role === 'responsable') {
+        window.location.href = 'responsable-dashboard.html';
       }
 
     } catch (err) {

@@ -55,6 +55,7 @@ function recordAbsences() {
 
     $db       = getDB();
     $user     = getCurrentUser();
+    $user_id  = $user ? $user['id'] : null;
     $recorded = 0;
 
     // Marquer la séance comme appelée
@@ -81,7 +82,7 @@ function recordAbsences() {
             $data['session_id'],
             $entry['is_absent']     ? 1 : 0,
             $entry['delay_minutes'] ?? 0,
-            $user['id'],
+            $user_id,
         ]);
 
         if ($entry['is_absent']) {

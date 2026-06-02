@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HEM — Espace Assistante</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#4361EE;--blue-d:#3451d1;--blue-bg:#EEF2FF;
+  --green:#2DC653;--green-bg:#EDFBF1;
+  --orange:#FF6B2B;--orange-bg:#FFF0EA;
+  --purple:#9B5DE5;--purple-bg:#F3EBFF;
+  --red:#F72585;--red-bg:#FEE8F2;
+  --yellow:#FFB703;--yellow-bg:#FFF8E1;
+  --sw:220px;--th:64px;
+  --txt:#1a1a2e;--muted:#8892a4;--brd:#E8EDF5;--bg:#F4F6FB;
+  --radius:14px;--shadow:0 2px 12px rgba(67,97,238,.08);
+  --assist:#C9184A;--assist-bg:#FFE5EC;--assist-d:#a4143b;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh;font-size:13px;overflow-x:hidden}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;backdrop-filter:blur(2px)}
+#ov.show{display:block}
+.hbg{display:none;position:fixed;top:13px;left:14px;z-index:200;background:#fff;border:1px solid var(--brd);border-radius:9px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,.12)}
+.hbg svg{width:18px;height:18px;stroke:var(--blue);stroke-width:2;fill:none}
+.sb{width:var(--sw);background:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;border-right:1px solid var(--brd);transition:transform .25s ease}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.logo-w{display:flex;align-items:center;gap:10px}
+.logo-box{width:42px;height:42px;border:1.5px solid #dde3f4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:linear-gradient(135deg,var(--blue),#764ba2);overflow:hidden}
+.logo-box span{font-size:14px;font-weight:900;color:#fff;letter-spacing:-1px}
+.logo-hem{font-size:19px;font-weight:900;color:var(--blue);letter-spacing:-1px;line-height:1}
+.logo-bs{font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:1px}
+.assist-badge{margin:12px 14px;background:linear-gradient(135deg,#FFE5EC,#FFF0EA);border:1px solid #f9b8cb;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.assist-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--assist),var(--orange));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0;border:2px solid rgba(255,255,255,.5)}
+.assist-info-lbl{font-size:9px;font-weight:700;color:var(--assist);text-transform:uppercase;letter-spacing:.8px}
+.assist-info-name{font-size:12px;font-weight:700;color:var(--txt);margin-top:1px}
+.sb-nav{flex:1;padding:6px 0;overflow-y:auto}
+.sb-section{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:10px 22px 4px}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:12px;color:#5a6478;cursor:pointer;transition:all .15s;text-decoration:none;border-radius:10px;margin:2px 10px}
+.ni-l{display:flex;align-items:center;gap:10px}
+.ni:hover{background:#F5F7FF;color:var(--blue)}
+.ni.active{background:var(--assist);color:#fff;font-weight:600;box-shadow:0 3px 12px rgba(201,24,74,.3)}
+.ni.active svg{stroke:#fff}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.ni-badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:9px;font-weight:700;flex-shrink:0}
+.sb-bot{padding:14px 16px;border-top:1px solid var(--brd);flex-shrink:0}
+.sb-school{text-align:center;font-size:12px;font-weight:700;color:var(--txt)}
+.sb-school-sub{text-align:center;font-size:10px;color:var(--muted);margin-bottom:2px}
+.sb-ver{text-align:center;font-size:10px;color:#c0c8d4;margin-bottom:10px}
+.logout{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px;color:var(--red);cursor:pointer;border-radius:8px;transition:background .15s;font-weight:600}
+.logout:hover{background:var(--red-bg)}
+.logout svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--brd);padding:0 24px;display:flex;align-items:center;height:var(--th);position:sticky;top:0;z-index:50;gap:12px}
+.top-title-area{flex:1}
+.top-brand-title{font-size:20px;font-weight:800;color:var(--txt);letter-spacing:-.5px;line-height:1}
+.top-brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.top-search{flex:1;max-width:320px;margin:0 16px}
+.top-search-wrap{position:relative}
+.top-search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.top-search-wrap input{width:100%;padding:8px 12px 8px 33px;border:1px solid var(--brd);border-radius:22px;font-size:12px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none;transition:border-color .2s}
+.top-search-wrap input:focus{border-color:var(--blue);background:#fff}
+.top-r{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.top-bell{position:relative;cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--brd);background:#F8FAFF;transition:all .15s}
+.top-bell:hover{border-color:var(--blue);background:var(--blue-bg)}
+.top-bell svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.top-bell-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.top-date{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);border:1px solid var(--brd);border-radius:8px;padding:6px 12px;background:#F8FAFF}
+.top-date svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2}
+.top-divider{width:1px;height:30px;background:var(--brd)}
+.top-user{display:flex;align-items:center;gap:10px;cursor:pointer;padding:5px 8px;border-radius:10px;transition:background .15s}
+.top-user:hover{background:#F5F7FF}
+.top-av{width:38px;height:38px;border-radius:50%;border:2px solid var(--brd);flex-shrink:0;background:linear-gradient(135deg,var(--assist),var(--orange));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.top-user-info strong{display:block;font-size:12.5px;font-weight:700;color:var(--txt)}
+.top-user-info span{font-size:10px;color:var(--muted)}
+.page{display:none}
+.page.active{display:block}
+.cnt{padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-hd-l h1{font-size:22px;font-weight:800;color:var(--txt);letter-spacing:-.5px}
+.page-hd-l p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.page-hd-r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.greeting-bar{background:linear-gradient(135deg,#C9184A 0%,#FF4D6D 50%,#FF6B2B 100%);border-radius:var(--radius);padding:24px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(201,24,74,.35);position:relative;overflow:hidden}
+.greeting-bar::before{content:'';position:absolute;top:-30px;right:120px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06)}
+.greeting-bar::after{content:'';position:absolute;bottom:-40px;right:60px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.04)}
+.greeting-l h1{font-size:22px;font-weight:800;margin-bottom:4px}
+.greeting-l p{font-size:12px;opacity:.85}
+.greeting-r{display:flex;gap:14px;position:relative;z-index:1}
+.greeting-stat{text-align:center;background:rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2)}
+.greeting-stat-val{font-size:22px;font-weight:800}
+.greeting-stat-lbl{font-size:10px;opacity:.85;margin-top:2px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sc{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.sc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(67,97,238,.12)}
+.sc-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.sc-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.sc-lbl{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.sc-val{font-size:30px;font-weight:800;line-height:1;color:var(--txt)}
+.sc-sub{font-size:10.5px;font-weight:600;margin-top:6px}
+.sc-accent{position:absolute;bottom:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.06;transform:translate(20px,20px)}
+.pulse{display:inline-block;width:60px;height:14px;background:linear-gradient(90deg,#f0f4ff 25%,#e4eaff 50%,#f0f4ff 75%);background-size:200% 100%;animation:sk 1.4s infinite;border-radius:4px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.live-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:12px;background:#EDFBF1;color:var(--green)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse-dot 1.5s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Poppins',sans-serif;transition:all .15s;text-decoration:none}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.btn-primary{background:var(--assist);color:#fff;box-shadow:0 3px 12px rgba(201,24,74,.3)}
+.btn-primary:hover{background:var(--assist-d);transform:translateY(-1px)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 3px 12px rgba(67,97,238,.3)}
+.btn-blue:hover{background:var(--blue-d)}
+.btn-outline{background:#fff;color:var(--txt);border:1px solid var(--brd)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.btn-green{background:var(--green);color:#fff}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);overflow:hidden;box-shadow:var(--shadow)}
+.ch{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.ct{font-size:13px;font-weight:700;color:var(--txt)}
+.ct-sub{font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.vl{font-size:11px;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:none;border:none;background:none;font-family:'Poppins',sans-serif}
+.vl:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--brd);font-size:10px;text-transform:uppercase;letter-spacing:.4px;background:#FAFBFF;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid #f4f6fd;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.stu-cell{display:flex;align-items:center;gap:10px}
+.stu-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;flex-shrink:0}
+.stu-name{font-weight:600;font-size:12px;color:var(--txt)}
+.stu-sub{font-size:10px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-orange{background:var(--orange-bg);color:var(--orange)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-gray{background:#f4f6fb;color:var(--muted)}
+.badge-purple{background:var(--purple-bg);color:var(--purple)}
+.badge-assist{background:var(--assist-bg);color:var(--assist)}
+.act-item{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #f4f6fd;transition:background .15s}
+.act-item:hover{background:#FAFBFF}
+.act-item:last-child{border-bottom:none}
+.act-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act-l{flex:1;min-width:0}
+.act-name{font-weight:700;font-size:12px;color:var(--txt)}
+.act-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.appel-row{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid #f4f6fd;gap:12px;transition:background .15s}
+.appel-row:hover{background:#FAFBFF}
+.appel-row:last-child{border-bottom:none}
+.justif-item{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #f4f6fd;transition:background .15s}
+.justif-item:hover{background:#FAFBFF}
+.justif-item:last-child{border-bottom:none}
+.alrt-item{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #f4f6fd;transition:background .15s}
+.alrt-item:hover{background:#FAFBFF}
+.alrt-item:last-child{border-bottom:none}
+.empty{padding:36px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.empty-ico{width:54px;height:54px;border-radius:50%;background:#F4F6FB;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.empty-ico svg{width:24px;height:24px;stroke:#c8d0e0;fill:none;stroke-width:1.5}
+.empty-t{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:5px}
+.empty-s{font-size:12px;color:var(--muted)}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px}
+.modal-ov.show{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2);animation:mIn .22s ease}
+@keyframes mIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-hd{padding:20px 24px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.modal-hd h2{font-size:16px;font-weight:800;color:var(--txt)}
+.modal-close{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--brd);transition:all .15s}
+.modal-close:hover{background:var(--red-bg);border-color:var(--red)}
+.modal-close svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.modal-close:hover svg{stroke:var(--red)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--brd);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#fff}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:600;color:var(--txt)}
+.fg input,.fg select,.fg textarea{padding:9px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;color:var(--txt);background:#F8FAFF;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--assist);background:#fff}
+.fg textarea{resize:vertical;min-height:80px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:12px 18px;border-radius:12px;font-size:12px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:500;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke-width:2.5}
+.toast.success{background:#0f2b1a}.toast.success svg{stroke:var(--green)}
+.toast.error{background:#2b0f1a}.toast.error svg{stroke:var(--red)}
+.toast.info{background:#0f1a2b}.toast.info svg{stroke:var(--blue)}
+.sending-ov{display:none;position:fixed;inset:0;background:rgba(26,26,46,.75);z-index:400;align-items:center;justify-content:center;flex-direction:column;gap:16px;backdrop-filter:blur(6px)}
+.sending-ov.show{display:flex}
+.spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sending-txt{color:#fff;font-size:14px;font-weight:600}
+.drop-zone{background:#F8FAFF;border:2px dashed var(--brd);border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:all .2s}
+.drop-zone:hover,.drop-zone.drag{background:var(--blue-bg);border-color:var(--blue)}
+.drop-zone svg{width:36px;height:36px;stroke:var(--muted);fill:none;stroke-width:1.5;margin-bottom:10px}
+.pagi{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--brd);font-size:11px;color:var(--muted)}
+.pagi-btns{display:flex;gap:6px}
+.pagi-btn{padding:5px 10px;border:1px solid var(--brd);border-radius:7px;cursor:pointer;font-size:11px;font-family:'Poppins',sans-serif;background:#fff;transition:all .15s}
+.pagi-btn:hover,.pagi-btn.active{background:var(--assist);color:#fff;border-color:var(--assist)}
+.pagi-btn:disabled{opacity:.4;cursor:not-allowed}
+.abs-tab{padding:12px 20px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;display:flex;align-items:center;gap:7px}
+.abs-tab.active{color:var(--assist);border-bottom-color:var(--assist)}
+@media(max-width:899px){
+  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
+  .main{margin-left:0}.top{padding-left:60px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .greeting-r{display:none}
+}
+@media(max-width:599px){
+  .stats-row{grid-template-columns:1fr 1fr}.cnt{padding:12px}
+  .form-row{grid-template-columns:1fr}
+  table th:nth-child(n+5),table td:nth-child(n+5){display:none}
+}
+</style>
+</head>
+<body>
+
+<button class="hbg" id="hbg"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+<div id="ov"></div>
+<div class="sending-ov" id="sendingOv"><div class="spinner"></div><div class="sending-txt" id="sendingTxt">Traitement...</div></div>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="logo-w">
+      <div class="logo-box"><span>HEM</span></div>
+      <div><div class="logo-hem">HEM</div><div class="logo-bs">BUSINESS SCHOOL</div></div>
+    </div>
+  </div>
+  <div class="assist-badge">
+    <div class="assist-av" id="sbInit">AS</div>
+    <div>
+      <div class="assist-info-lbl">Espace Assistante</div>
+      <div class="assist-info-name" id="sbName">Chargement...</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Navigation</div>
+    <a class="ni active" id="nav-dashboard" href="#" onclick="showPage('dashboard');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tableau de bord</div>
+    </a>
+    <div class="sb-section">Mes missions</div>
+    <a class="ni" id="nav-etudiants" href="#" onclick="showPage('etudiants');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Gérer étudiants</div>
+    </a>
+    <a class="ni" id="nav-absences" href="#" onclick="showPage('absences');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Saisir absences</div>
+      <div class="ni-badge" id="absBadge" style="display:none">0</div>
+    </a>
+    <a class="ni" id="nav-justifications" href="#" onclick="showPage('justifications');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Justifier absences</div>
+      <div class="ni-badge" style="background:var(--orange)" id="justifBadge">0</div>
+    </a>
+    <a class="ni" id="nav-stats" href="#" onclick="showPage('stats');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats absences</div>
+    </a>
+    <a class="ni" id="nav-appels" href="#" onclick="showPage('appels');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>Appels non faits</div>
+      <div class="ni-badge" id="appelBadge" style="display:none">0</div>
+    </a>
+    <a class="ni" id="nav-import" href="#" onclick="showPage('import');return false">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Importer CSV</div>
+    </a>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-school">HEM Business School</div>
+    <div class="sb-school-sub">Espace Assistante</div>
+    <div class="sb-ver">Version 2.0.0</div>
+    <div class="logout" onclick="handleLogout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Se déconnecter
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="top">
+    <div class="top-title-area">
+      <div class="top-brand-title" id="pageTitle">Tableau de bord</div>
+      <div class="top-brand-sub" id="pageSub">Vue d'ensemble — Espace Assistante</div>
+    </div>
+    <div class="top-search">
+      <div class="top-search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearch" placeholder="Rechercher un étudiant..." oninput="handleGlobalSearch(this.value)">
+      </div>
+    </div>
+    <div class="top-r">
+      <div class="top-bell" onclick="showPage('appels')" title="Appels non faits">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="top-bell-badge" id="bellCount">0</div>
+      </div>
+      <div class="top-divider"></div>
+      <div class="top-date">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="topDate"></span>
+      </div>
+      <div class="top-divider"></div>
+      <div class="top-user">
+        <div class="top-av"><span id="uInit">AS</span></div>
+        <div class="top-user-info"><strong id="uName">Assistante</strong><span id="uRole">Assistante pédagogique</span></div>
+        <span style="color:var(--muted);font-size:10px">▾</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE DASHBOARD ══════════ -->
+  <div class="page active cnt" id="pageDashboard">
+    <div class="greeting-bar">
+      <div class="greeting-l">
+        <h1>Bonjour, <span id="assistFirstName">Assistante</span> 🌸</h1>
+        <p id="dashDate">—</p>
+      </div>
+      <div class="greeting-r">
+        <div class="greeting-stat"><div class="greeting-stat-val" id="greetAppels"><span class="pulse"></span></div><div class="greeting-stat-lbl">Appels non faits</div></div>
+        <div class="greeting-stat"><div class="greeting-stat-val" id="greetJustif"><span class="pulse"></span></div><div class="greeting-stat-lbl">Justifications en attente</div></div>
+        <div class="greeting-stat"><div class="greeting-stat-val" id="greetEtu"><span class="pulse"></span></div><div class="greeting-stat-lbl">Étudiants actifs</div></div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="sc" onclick="showPage('etudiants')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--blue-bg)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+        <div class="sc-lbl">Total étudiants</div>
+        <div class="sc-val" id="statEtu">—</div>
+        <div class="sc-sub" style="color:var(--blue)">actifs cette année</div>
+        <div class="sc-accent" style="background:var(--blue)"></div>
+      </div>
+      <div class="sc" onclick="showPage('absences')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+        <div class="sc-lbl">Absences aujourd'hui</div>
+        <div class="sc-val" id="statAbsJour">—</div>
+        <div class="sc-sub" style="color:var(--orange)">dans tous les cours</div>
+        <div class="sc-accent" style="background:var(--orange)"></div>
+      </div>
+      <div class="sc" onclick="showPage('justifications')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--purple-bg)"><svg style="stroke:var(--purple)" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="sc-lbl">Justifications en attente</div>
+        <div class="sc-val" id="statJustif">—</div>
+        <div class="sc-sub" style="color:var(--purple)">à traiter</div>
+        <div class="sc-accent" style="background:var(--purple)"></div>
+      </div>
+      <div class="sc" onclick="showPage('appels')" style="cursor:pointer">
+        <div class="sc-ico" style="background:var(--red-bg)"><svg style="stroke:var(--red)" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg></div>
+        <div class="sc-lbl">Appels non faits</div>
+        <div class="sc-val" id="statAppels">—</div>
+        <div class="sc-sub" style="color:var(--red)">séances sans appel</div>
+        <div class="sc-accent" style="background:var(--red)"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card" style="border-color:#FFD9B8">
+          <div class="ch" style="background:#FFF8F2;border-bottom-color:#FFD9B8">
+            <div>
+              <div class="ct" style="color:var(--orange)">⏰ Appels non faits aujourd'hui</div>
+              <div class="ct-sub" id="appelsSubtitle">Chargement...</div>
+            </div>
+            <button class="btn btn-sm" style="background:var(--orange-bg);color:var(--orange);font-weight:700" onclick="notifierTous()">
+              <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Notifier tous
+            </button>
+          </div>
+          <div id="dashAppelsNonFaits"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <div><div class="ct">📋 Absences récentes</div><div class="ct-sub">Dernières absences enregistrées</div></div>
+            <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+          </div>
+          <div id="activiteRecente"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <div class="ct">📈 Évolution des absences — 6 derniers mois</div>
+            <div style="display:flex;gap:12px">
+              <div style="display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted)"><div style="width:10px;height:3px;border-radius:2px;background:var(--assist)"></div>Absences</div>
+              <div style="display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted)"><div style="width:10px;height:3px;border-radius:2px;background:var(--orange)"></div>Retards</div>
+            </div>
+          </div>
+          <div style="padding:16px 18px;height:220px"><canvas id="evoChart" style="width:100%;height:100%"></canvas></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="ch"><div class="ct">⚡ Actions rapides</div></div>
+          <div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-primary" style="justify-content:center;width:100%" onclick="openModal('modalAddStudent')">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Ajouter étudiant
+            </button>
+            <button class="btn btn-blue" style="justify-content:center;width:100%" onclick="openModal('modalJustifier')">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Justifier absence
+            </button>
+            <button class="btn btn-outline" style="justify-content:center;width:100%" onclick="openModal('modalSendMail')">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Envoyer un mail
+            </button>
+            <button class="btn btn-outline" style="justify-content:center;width:100%" onclick="showPage('import')">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Importer CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><div class="ct">🏆 Top absents ce mois</div><button class="vl" onclick="showPage('stats')">Stats →</button></div>
+          <div id="topAbsents" style="padding:8px 0"><div class="empty" style="padding:20px"><div class="empty-s">Chargement...</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE ÉTUDIANTS ══════════ -->
+  <div class="page cnt" id="pageEtudiants">
+    <div class="page-hd">
+      <div class="page-hd-l">
+        <h1>Gérer les étudiants</h1>
+        <p id="etuTotalLabel">Chargement...</p>
+      </div>
+      <div class="page-hd-r">
+        <button class="btn btn-outline" onclick="showPage('import')">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Importer CSV
+        </button>
+        <button class="btn btn-primary" onclick="openModal('modalAddStudent')">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter étudiant
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div class="sc"><div class="sc-ico" style="background:var(--blue-bg)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><div class="sc-lbl">Total étudiants</div><div class="sc-val" id="etuTotal">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sc-lbl">Actifs</div><div class="sc-val" id="etuActifs">—</div><div class="sc-sub" style="color:var(--green)" id="etuPctActifs"></div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="sc-lbl">En alerte</div><div class="sc-val" id="etuAlerte">—</div><div class="sc-sub" style="color:var(--orange)">absences excessives</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--purple-bg)"><svg style="stroke:var(--purple)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="sc-lbl">Ajoutés ce mois</div><div class="sc-val" id="etuCeMois">—</div><div class="sc-sub" style="color:var(--purple)">nouveaux inscrits</div></div>
+    </div>
+
+    <div class="card" style="padding:14px 18px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="position:relative;flex:2;min-width:200px">
+          <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:2;pointer-events:none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchEtu" placeholder="Rechercher par nom, email, code apogée..." oninput="applyEtuFilters()" style="width:100%;padding:7px 10px 7px 30px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;color:var(--txt);background:#F8FAFF;outline:none">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap">Filière</label>
+          <select id="filterFiliere" style="padding:7px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none" onchange="applyEtuFilters()"><option value="">Toutes</option></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap">Statut</label>
+          <select id="filterStatutEtu" style="padding:7px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none" onchange="applyEtuFilters()"><option value="">Tous</option><option value="1">Actif</option><option value="0">Inactif</option></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label style="font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap">Trier par</label>
+          <select id="filterSort" style="padding:7px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none" onchange="applyEtuFilters()"><option value="name">Nom</option><option value="recent">Plus récent</option><option value="code">Code apogée</option><option value="absences">Absences</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Liste des étudiants</div>
+        <div style="display:flex;border:1px solid var(--brd);border-radius:8px;overflow:hidden">
+          <button id="btnEtuTable" onclick="setEtuView('table')" style="padding:5px 9px;cursor:pointer;background:var(--blue-bg);border:none;display:flex;align-items:center" title="Vue tableau">
+            <svg style="width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <button id="btnEtuGrid" onclick="setEtuView('grid')" style="padding:5px 9px;cursor:pointer;background:#fff;border:none;display:flex;align-items:center" title="Vue grille">
+            <svg style="width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="etuTableView" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Étudiant</th><th>Code apogée</th><th>Filière</th><th>Campus</th><th>Statut</th><th>Absences</th><th>Actions</th></tr></thead>
+          <tbody id="etuTbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody>
+        </table>
+      </div>
+      <div id="etuGridView" style="display:none;padding:18px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px" id="etuGridContainer"></div>
+      </div>
+      <div class="pagi" id="etuPagi"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE ABSENCES ══════════ -->
+  <div class="page cnt" id="pageAbsences">
+    <div class="page-hd">
+      <div class="page-hd-l">
+        <h1>Absences & Retards</h1>
+        <p id="absTotalLabel">Chargement...</p>
+      </div>
+      <div class="page-hd-r">
+        <button class="btn btn-outline" onclick="exportAbsCSV()">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exporter CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats 5 cards -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+      <div class="sc"><div class="sc-ico" style="background:var(--blue-bg)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="sc-lbl">Total absences</div><div class="sc-val" id="sTotalAbs">—</div><div class="sc-sub" style="color:var(--blue)" id="sAbsJour"></div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="sc-lbl">Retards</div><div class="sc-val" id="sTotalRetards">—</div><div class="sc-sub" style="color:var(--orange)">enregistrés</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sc-lbl">Justifiées</div><div class="sc-val" id="sTotalJust">—</div><div class="sc-sub" style="color:var(--green)" id="sPctJust"></div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--red-bg)"><svg style="stroke:var(--red)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="sc-lbl">Non justifiées</div><div class="sc-val" id="sTotalNonJust">—</div><div class="sc-sub" style="color:var(--red)">en attente</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--purple-bg)"><svg style="stroke:var(--purple)" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="sc-lbl">Étudiants en alerte</div><div class="sc-val" id="sTotalAlertes">—</div><div class="sc-sub" style="color:var(--purple)">seuils dépassés</div></div>
+    </div>
+
+    <!-- Seuils -->
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+      <div style="border-radius:12px;padding:12px 14px;border:1px solid #FFD0B5;background:#FFF0EA;display:flex;align-items:center;gap:10px"><span style="font-size:18px">⚠️</span><div><div style="font-size:20px;font-weight:800;color:var(--orange)" id="s3">0</div><div style="font-size:10px;font-weight:600;color:var(--orange);opacity:.8">≥ 3 abs · Note part. 00/20</div></div></div>
+      <div style="border-radius:12px;padding:12px 14px;border:1px solid #FFB89A;background:#FFF0EA;display:flex;align-items:center;gap:10px"><span style="font-size:18px">⚠️</span><div><div style="font-size:20px;font-weight:800;color:#c0392b" id="s6">0</div><div style="font-size:10px;font-weight:600;color:#c0392b;opacity:.8">≥ 6 abs · Note moy. 00/20</div></div></div>
+      <div style="border-radius:12px;padding:12px 14px;border:1px solid #fab8d4;background:var(--red-bg);display:flex;align-items:center;gap:10px"><span style="font-size:18px">🔴</span><div><div style="font-size:20px;font-weight:800;color:var(--red)" id="s20">0</div><div style="font-size:10px;font-weight:600;color:var(--red);opacity:.8">≥ 20 séances · Perd 1 rattrap.</div></div></div>
+      <div style="border-radius:12px;padding:12px 14px;border:1px solid #f472b6;background:var(--red-bg);display:flex;align-items:center;gap:10px"><span style="font-size:18px">🔴</span><div><div style="font-size:20px;font-weight:800;color:var(--red)" id="s40">0</div><div style="font-size:10px;font-weight:600;color:var(--red);opacity:.8">≥ 40 séances · Perd 2 rattrap.</div></div></div>
+      <div style="border-radius:12px;padding:12px 14px;border:1px solid #1a1a2e;background:#1a1a2e;display:flex;align-items:center;gap:10px"><span style="font-size:18px">💀</span><div><div style="font-size:20px;font-weight:800;color:#fff" id="s72">0</div><div style="font-size:10px;font-weight:600;color:#aaa">≥ 72 séances · Redoublant</div></div></div>
+    </div>
+
+    <!-- Tabs + table -->
+    <div class="card" style="overflow:hidden">
+      <div style="display:flex;border-bottom:2px solid var(--brd)">
+        <div class="abs-tab active" id="atab-all" onclick="switchAbsTab('all')">Toutes <span id="atc-all" style="background:var(--blue-bg);color:var(--blue);padding:1px 7px;border-radius:10px;font-size:10px">0</span></div>
+        <div class="abs-tab" id="atab-today" onclick="switchAbsTab('today')">Aujourd'hui <span id="atc-today" style="background:var(--blue-bg);color:var(--blue);padding:1px 7px;border-radius:10px;font-size:10px">0</span></div>
+        <div class="abs-tab" id="atab-justified" onclick="switchAbsTab('justified')">Justifiées <span id="atc-justified" style="background:var(--blue-bg);color:var(--blue);padding:1px 7px;border-radius:10px;font-size:10px">0</span></div>
+        <div class="abs-tab" id="atab-unjustified" onclick="switchAbsTab('unjustified')">Non justifiées <span id="atc-unjustified" style="background:var(--blue-bg);color:var(--blue);padding:1px 7px;border-radius:10px;font-size:10px">0</span></div>
+        <div class="abs-tab" id="atab-alerts" onclick="switchAbsTab('alerts')">Alertes <span id="atc-alerts" style="background:var(--blue-bg);color:var(--blue);padding:1px 7px;border-radius:10px;font-size:10px">0</span></div>
+      </div>
+
+      <!-- Filtres -->
+      <div style="padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--brd)">
+        <div style="position:relative;flex:2;min-width:180px">
+          <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:2;pointer-events:none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="absSearchInput" placeholder="Rechercher étudiant, matière..." oninput="applyAbsFilters()" style="width:100%;padding:7px 10px 7px 30px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;outline:none;background:#F8FAFF">
+        </div>
+        <select id="absFilterSubject" onchange="applyAbsFilters()" style="padding:7px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none"><option value="">Toutes matières</option></select>
+        <input type="date" id="absDateFrom" onchange="applyAbsFilters()" style="padding:7px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none">
+        <input type="date" id="absDateTo" onchange="applyAbsFilters()" style="padding:7px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11.5px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none">
+        <button class="btn btn-outline btn-sm" onclick="resetAbsFilters()">Réinitialiser</button>
+      </div>
+
+      <!-- Tables -->
+      <div id="absPanelMain" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Étudiant</th><th>Matière</th><th>Date</th><th>Type</th><th>Retard</th><th>Total abs.</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="absTbody"><tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody>
+        </table>
+      </div>
+      <div id="absPanelAlerts" style="display:none;overflow-x:auto">
+        <table>
+          <thead><tr><th>Étudiant</th><th>Filière</th><th>Total absences</th><th>Seuil</th><th>Conséquence</th><th>Actions</th></tr></thead>
+          <tbody id="absTbodyAlerts"><tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="pagi" id="absPagiWrap">
+        <span id="absPagInfo">—</span>
+        <div class="pagi-btns" id="absPagBtns"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE JUSTIFICATIONS ══════════ -->
+  <div class="page cnt" id="pageJustifications">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Justifier les absences</h1><p>Traiter les demandes et justifier les absences</p></div>
+      <div class="page-hd-r">
+        <button class="btn btn-primary" onclick="openModal('modalJustifier')">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouvelle justification
+        </button>
+      </div>
+    </div>
+    <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+      <div class="sc"><div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="sc-lbl">En attente</div><div class="sc-val" id="justifStatPending">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sc-lbl">Acceptées ce mois</div><div class="sc-val" id="justifStatAcc">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--red-bg)"><svg style="stroke:var(--red)" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div class="sc-lbl">Refusées ce mois</div><div class="sc-val" id="justifStatRef">—</div></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct">📄 Absences à justifier</div>
+        <select id="justifFilter" style="padding:6px 10px;border:1px solid var(--brd);border-radius:8px;font-size:11px;font-family:'Poppins',sans-serif;outline:none;background:#F8FAFF" onchange="loadJustifications()">
+          <option value="">Toutes</option><option value="non_justifiee">Non justifiées</option><option value="justifiee">Justifiées</option>
+        </select>
+      </div>
+      <div id="justifContainer"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE STATS ══════════ -->
+  <div class="page cnt" id="pageStats">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Statistiques absences</h1><p>Tableaux analytiques — absences et retards</p></div>
+      <div class="page-hd-r">
+        <select id="statsPeriod" style="padding:7px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;outline:none;background:#fff" onchange="loadStats()">
+          <option value="semester">Ce semestre</option><option value="month">Ce mois</option><option value="week">Cette semaine</option>
+        </select>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="sc"><div class="sc-ico" style="background:var(--red-bg)"><svg style="stroke:var(--red)" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div class="sc-lbl">Total absences</div><div class="sc-val" id="statTotalAbs">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="sc-lbl">Total retards</div><div class="sc-val" id="statTotalRet">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sc-lbl">Taux présence</div><div class="sc-val" id="statTauxPres">—</div></div>
+      <div class="sc"><div class="sc-ico" style="background:var(--assist-bg)"><svg style="stroke:var(--assist)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="sc-lbl">Alertes seuils</div><div class="sc-val" id="statAlertes">—</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card"><div class="ch"><div class="ct">📊 Absences par filière</div></div><div style="padding:16px;height:220px"><canvas id="statFilChart"></canvas></div></div>
+      <div class="card"><div class="ch"><div class="ct">🥧 Répartition absences/retards</div></div><div style="padding:16px;height:220px;display:flex;align-items:center;justify-content:center"><canvas id="statPieChart" style="max-width:180px"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">🚨 Étudiants dépassant les seuils HEM</div><span id="alertesCount" style="font-size:11px;color:var(--muted)"></span></div>
+      <div id="alertesContainer"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">📈 Avancement de formation par matière</div></div>
+      <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px" id="avancementStats"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE APPELS ══════════ -->
+  <div class="page cnt" id="pageAppels">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Appels non faits</h1><p>Séances sans enregistrement d'appel — relancer les professeurs</p></div>
+      <div class="page-hd-r">
+        <input type="date" id="appelsDate" style="padding:7px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;outline:none;background:#fff" onchange="loadAppels()">
+        <button class="btn btn-orange btn-sm" onclick="notifierTous()">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Notifier tous
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">⏰ Séances sans appel enregistré</div><span style="font-size:11px;color:var(--muted)" id="appelsCount"></span></div>
+      <div id="appelsContainer"><div class="empty"><div class="empty-s">Chargement...</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE IMPORT ══════════ -->
+  <div class="page cnt" id="pageImport">
+    <div class="page-hd">
+      <div class="page-hd-l"><h1>Importer des étudiants (CSV)</h1><p>Importer en masse depuis un fichier Excel/CSV</p></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="ch"><div class="ct">📂 Sélectionner le fichier CSV</div></div>
+          <div style="padding:20px">
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('csvFile').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:6px">Glissez votre fichier CSV ici</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:10px">ou cliquez pour parcourir</div>
+              <div id="csvFileName" style="font-size:11px;font-weight:700;color:var(--assist)"></div>
+              <input type="file" id="csvFile" accept=".csv,.xlsx" style="display:none" onchange="previewCSV(this)">
+            </div>
+            <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+              <div class="fg" style="flex:1"><label>Filière cible</label><select id="importFiliere" style="padding:9px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none"><option value="">Détecter automatiquement</option></select></div>
+              <div class="fg" style="flex:1"><label>Groupe</label><select id="importGroupe" style="padding:9px 12px;border:1px solid var(--brd);border-radius:9px;font-size:12px;font-family:'Poppins',sans-serif;background:#F8FAFF;outline:none"><option value="">Détecter automatiquement</option><option>Groupe A</option><option>Groupe B</option><option>Groupe C</option></select></div>
+            </div>
+            <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:10px">
+              <button class="btn btn-outline" onclick="resetImport()">Réinitialiser</button>
+              <button class="btn btn-green" id="btnImport" onclick="doImport()" disabled>
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Importer
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="previewCard" style="display:none">
+          <div class="ch"><div class="ct">👁 Aperçu du fichier</div><span id="previewCount" style="font-size:11px;color:var(--muted)"></span></div>
+          <div style="overflow-x:auto;max-height:320px;overflow-y:auto"><table><thead><tr id="previewHead"></tr></thead><tbody id="previewBody"></tbody></table></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="ch" style="background:#F8FAFF"><div class="ct">📋 Format attendu du CSV</div></div>
+          <div style="padding:16px">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F8FAFF;border-radius:9px;border:1px solid var(--brd)"><span style="width:22px;height:22px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">1</span><div><div style="font-weight:700;font-size:12px">first_name</div><div style="font-size:10px;color:var(--muted)">Prénom de l'étudiant</div></div><span class="badge badge-red" style="margin-left:auto">Requis</span></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F8FAFF;border-radius:9px;border:1px solid var(--brd)"><span style="width:22px;height:22px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">2</span><div><div style="font-weight:700;font-size:12px">last_name</div><div style="font-size:10px;color:var(--muted)">Nom de famille</div></div><span class="badge badge-red" style="margin-left:auto">Requis</span></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F8FAFF;border-radius:9px;border:1px solid var(--brd)"><span style="width:22px;height:22px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">3</span><div><div style="font-weight:700;font-size:12px">code_apogee</div><div style="font-size:10px;color:var(--muted)">Code apogée unique</div></div><span class="badge badge-red" style="margin-left:auto">Requis</span></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F8FAFF;border-radius:9px;border:1px solid var(--brd)"><span style="width:22px;height:22px;border-radius:50%;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">4</span><div><div style="font-weight:700;font-size:12px">email</div><div style="font-size:10px;color:var(--muted)">Adresse email</div></div><span class="badge badge-gray" style="margin-left:auto">Optionnel</span></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F8FAFF;border-radius:9px;border:1px solid var(--brd)"><span style="width:22px;height:22px;border-radius:50%;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">5</span><div><div style="font-weight:700;font-size:12px">filiere</div><div style="font-size:10px;color:var(--muted)">Nom de la filière</div></div><span class="badge badge-gray" style="margin-left:auto">Optionnel</span></div>
+            </div>
+            <div style="margin-top:14px;padding:10px 14px;background:#FFF8F2;border-radius:9px;border:1px solid #FFD9B8;font-size:11px;color:var(--orange)">⚠️ Séparateur : virgule (,) ou point-virgule (;). Encodage UTF-8 recommandé.</div>
+            <a href="#" onclick="downloadTemplate()" style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:11.5px;font-weight:700;color:var(--blue);text-decoration:none"><svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Télécharger le modèle CSV</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ct">🕑 Derniers imports</div></div>
+          <div id="importHistorique" style="padding:4px 0"><div class="empty" style="padding:20px"><div class="empty-s">Aucun import récent</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ═══ MODALS ═══ -->
+<div class="modal-ov" id="modalAddStudent">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="modalAddTitle">Ajouter un étudiant</h2>
+      <div class="modal-close" onclick="closeModal('modalAddStudent')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="stuEditId">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;grid-column:1/-1">Informations personnelles</div>
+        <div class="fg"><label>Prénom *</label><input type="text" id="stuFn" placeholder="Ex: Youssef"></div>
+        <div class="fg"><label>Nom *</label><input type="text" id="stuLn" placeholder="Ex: El Amrani"></div>
+        <div class="fg"><label>Email</label><input type="email" id="stuEmail" placeholder="youssef@hem.ac.ma"></div>
+        <div class="fg"><label>Code Apogée *</label><input type="text" id="stuCode" placeholder="Ex: 20240001"></div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;grid-column:1/-1;padding-top:6px;border-top:1px solid var(--brd)">Scolarité</div>
+        <div class="fg"><label>Filière *</label><select id="stuFiliere" onchange="loadGroupesAssist(this.value)"><option value="">Sélectionner...</option></select></div>
+        <div class="fg"><label>Groupe</label><select id="stuGroupe"><option value="">Sélectionner...</option></select></div>
+        <div class="fg"><label>Campus</label><select id="stuCampus"><option value="">Sélectionner...</option><option value="1">Casablanca</option><option value="2">Rabat</option><option value="3">Marrakech</option><option value="4">Tanger</option></select></div>
+        <div class="fg"><label>Statut</label><select id="stuStatut"><option value="1">Actif</option><option value="0">Inactif</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalAddStudent')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveStudent()"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modalJustifier">
+  <div class="modal">
+    <div class="modal-hd"><h2>✅ Justifier une absence</h2><div class="modal-close" onclick="closeModal('modalJustifier')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="modal-body">
+      <div class="form-row" style="margin-bottom:14px">
+        <div class="fg"><label>Étudiant *</label><select id="justifEtu"><option value="">Chargement...</option></select></div>
+        <div class="fg"><label>Matière</label><select id="justifMat"><option value="">Toutes</option></select></div>
+      </div>
+      <div class="form-row" style="margin-bottom:14px">
+        <div class="fg"><label>Date absence *</label><input id="justifDate" type="date"></div>
+        <div class="fg"><label>Motif *</label><select id="justifMotif"><option value="medical">Médical</option><option value="familial">Familial</option><option value="sportif">Sportif / Compétition</option><option value="administratif">Administratif</option><option value="autre">Autre</option></select></div>
+      </div>
+      <div class="fg" style="margin-bottom:14px"><label>Commentaire</label><textarea id="justifComment" placeholder="Préciser le motif..."></textarea></div>
+      <div class="fg"><label>Document justificatif (PDF, image)</label><input type="file" id="justifDoc" accept=".pdf,.jpg,.png,.jpeg" style="padding:6px;border:1px solid var(--brd);border-radius:9px;background:#F8FAFF"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalJustifier')">Annuler</button>
+      <button class="btn btn-green" onclick="saveJustif()"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Valider justification</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modalSendMail">
+  <div class="modal">
+    <div class="modal-hd"><h2>📧 Envoyer un email</h2><div class="modal-close" onclick="closeModal('modalSendMail')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></div>
+    <div class="modal-body">
+      <div class="fg" style="margin-bottom:12px"><label>Destinataires *</label><select id="mailDestinataires"><option value="absent_today">Étudiants absents aujourd'hui</option><option value="alerts">Étudiants dépassant le seuil (20+ absences)</option><option value="professors_no_appel">Professeurs — appels non faits</option></select></div>
+      <div class="fg" style="margin-bottom:12px"><label>Objet *</label><input id="mailObjet" type="text" value="Avertissement absences — HEM Business School"></div>
+      <div class="fg"><label>Message *</label><textarea id="mailMessage" style="min-height:120px">Cher(e) étudiant(e),
+
+Nous vous informons que votre nombre d'absences dépasse le seuil autorisé par le règlement intérieur de HEM.
+
+Cordialement,
+L'administration HEM</textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalSendMail')">Annuler</button>
+      <button class="btn btn-primary" onclick="sendMail()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg id="toastIco" viewBox="0 0 24 24"></svg><span id="toastMsg"></span></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════ */
+const API = 'http://localhost:8888/absence-management-app/backend/api/index.php?route=';
+
+let currentUser   = null;
+let filieres      = [];
+let matieres      = [];
+let csvPreviewData= [];
+let importHistory = [];
+
+// État absences
+let allAbsences   = [];
+let filteredAbs   = [];
+let absPage       = 1;
+const ABS_PER_PAGE= 20;
+let currentAbsTab = 'all';
+const today       = new Date().toISOString().split('T')[0];
+
+// État étudiants
+let allEtudiants      = [];
+let filteredEtudiants = [];
+let etuPage           = 1;
+const ETU_PER_PAGE    = 15;
+let currentEtuView    = 'table';
+
+/* ══════════════════════════════════════════
+   FETCH HELPER
+═══════════════════════════════════════════ */
+function getToken(){ return localStorage.getItem('token')||sessionStorage.getItem('token')||''; }
+
+async function apiFetch(route, opts={}){
+  const token = getToken();
+  const url   = API + route + '&token=' + encodeURIComponent(token);
+  try{
+    const r = await fetch(url,{
+      ...opts,
+      headers:{
+        'Authorization':'Bearer '+token,
+        'Content-Type':'application/json',
+        ...(opts.headers||{})
+      }
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  }catch(e){
+    console.warn('[API]',route,e.message);
+    return null;
+  }
+}
+
+/* ══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+function initUser(){
+  try{
+    const u = JSON.parse(localStorage.getItem('user')||sessionStorage.getItem('user')||'{}');
+    if(!u||!u.id){ window.location.href='login.html'; return; }
+    currentUser = u;
+    const fn = u.first_name||'Leila', ln = u.last_name||'Assistante';
+    const init = (fn[0]+ln[0]).toUpperCase();
+    document.getElementById('uName').textContent  = fn+' '+ln;
+    document.getElementById('sbName').textContent = fn+' '+ln;
+    document.getElementById('uInit').textContent  = init;
+    document.getElementById('sbInit').textContent = init;
+    document.getElementById('assistFirstName').textContent = fn;
+  }catch(e){
+    currentUser = {id:1,first_name:'Leila',last_name:'Assistante',role:'assistant'};
+    document.getElementById('assistFirstName').textContent = 'Leila';
+  }
+}
+
+function setDate(){
+  const now = new Date();
+  document.getElementById('topDate').textContent  = now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dashDate').textContent = now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('appelsDate').value     = today;
+  // Pré-remplir date du filtre absences
+  document.getElementById('absDateFrom').value = today;
+  document.getElementById('absDateTo').value   = today;
+  document.getElementById('justifDate').value  = today;
+}
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+const PAGE_META = {
+  dashboard:     {t:'Tableau de bord',          s:"Vue d'ensemble — Espace Assistante"},
+  etudiants:     {t:'Gérer les étudiants',       s:'Consulter, ajouter, importer'},
+  absences:      {t:'Absences & Retards',        s:"Suivi en temps réel de l'assiduité"},
+  justifications:{t:'Justifier les absences',    s:'Traitement des demandes'},
+  stats:         {t:'Statistiques absences',     s:'Tableaux analytiques'},
+  appels:        {t:'Appels non faits',          s:'Séances sans enregistrement'},
+  import:        {t:'Importer CSV',              s:'Import en masse des étudiants'},
+};
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+
+  const page = document.getElementById('page'+name.charAt(0).toUpperCase()+name.slice(1));
+  if(page) page.classList.add('active');
+
+  const nav = document.getElementById('nav-'+name);
+  if(nav) nav.classList.add('active');
+
+  const m = PAGE_META[name];
+  if(m){
+    document.getElementById('pageTitle').textContent = m.t;
+    document.getElementById('pageSub').textContent   = m.s;
+  }
+
+  if(window.innerWidth < 900){
+    document.getElementById('sb').classList.remove('open');
+    document.getElementById('ov').classList.remove('show');
+  }
+
+  window.scrollTo(0,0);
+
+  if(name === 'etudiants')      loadEtudiants();
+  if(name === 'absences')       loadAbsences();
+  if(name === 'justifications') loadJustifications();
+  if(name === 'stats')          loadStats();
+  if(name === 'appels')         loadAppels();
+  if(name === 'import')         loadImportPage();
+}
+
+/* ══════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════ */
+async function loadDashboard(){
+  // 1. Référentiels
+  const [fRes, mRes] = await Promise.all([apiFetch('filieres'), apiFetch('subjects')]);
+  filieres = fRes ? (Array.isArray(fRes)?fRes:(fRes.data||[])) : [];
+  matieres = mRes ? (Array.isArray(mRes)?mRes:(mRes.data||[])) : [];
+  populateFiliereSelects();
+  populateMatiereSelects();
+
+  // 2. Données parallèles
+  const [etuRes, absRes, appelsRes] = await Promise.all([
+    apiFetch('students'),
+    apiFetch('absences&date='+today),
+    apiFetch('sessions&date='+today+'&no_appel=1')
+  ]);
+
+  const etuList    = etuRes     ? (Array.isArray(etuRes)    ?etuRes    :(etuRes.data||[]))    : [];
+  const absList    = absRes     ? (Array.isArray(absRes)    ?absRes    :(absRes.data||[]))    : [];
+  const appelsList = appelsRes  ? (Array.isArray(appelsRes) ?appelsRes :(appelsRes.data||[])) : [];
+
+  const absCount   = absList.filter(a => a.is_absent==1 || a.is_absent===true).length;
+  const pendingJ   = absList.filter(a => (a.is_absent==1||a.is_absent===true) && !a.is_justified).length;
+
+  // Greeting stats
+  setEl('greetAppels', appelsList.length);
+  setEl('greetJustif', pendingJ);
+  setEl('greetEtu',    etuList.filter(e => e.is_active==1).length);
+
+  // Cards
+  setEl('statEtu',     etuList.length);
+  setEl('statAbsJour', absCount);
+  setEl('statJustif',  pendingJ);
+  setEl('statAppels',  appelsList.length);
+
+  // Badges
+  setEl('bellCount', appelsList.length);
+  if(appelsList.length){ setEl('appelBadge', appelsList.length); show('appelBadge'); }
+  if(pendingJ)          { setEl('justifBadge', pendingJ); }
+  if(absCount)          { setEl('absBadge', absCount); show('absBadge'); }
+
+  renderDashAppels(appelsList);
+  renderActiviteRecente(absList);
+  renderTopAbsents(etuList);
+  renderEvoDashChart();
+}
+
+function renderDashAppels(list){
+  setEl('appelsSubtitle', list.length+" professeur(s) n'ont pas enregistré leur appel");
+  const el = document.getElementById('dashAppelsNonFaits');
+  if(!list.length){
+    el.innerHTML = `<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t" style="color:var(--green)">✅ Tous les appels sont faits</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map(a=>`
+    <div class="appel-row">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:9px;background:var(--orange-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg style="width:14px;height:14px;stroke:var(--orange);fill:none;stroke-width:2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:12px">${a.professor_name||a.subject_name||'—'}</div>
+          <div style="font-size:10px;color:var(--muted)">${a.subject_name||'—'} · ${a.filiere_name||'—'} · Gr.${a.group_id||'—'} · ${a.start_time||'—'}–${a.end_time||'—'}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge badge-orange">Non enregistré</span>
+        <button class="btn btn-sm" style="background:var(--blue-bg);color:var(--blue)" onclick="notifierProf('${esc(a.professor_name||'')}')">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Notifier
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function renderActiviteRecente(absList){
+  const el = document.getElementById('activiteRecente');
+  const recent = absList.filter(a=>a.is_absent==1||a.is_absent===true||a.delay_minutes>0).slice(0,6);
+  if(!recent.length){
+    el.innerHTML = '<div class="empty"><div class="empty-s">Aucune absence aujourd\'hui</div></div>';
+    return;
+  }
+  el.innerHTML = recent.map(a=>{
+    const isAbs = a.is_absent==1||a.is_absent===true;
+    return `<div class="act-item">
+      <div class="act-ico" style="background:${isAbs?'var(--red-bg)':'var(--orange-bg)'}">
+        <svg style="width:14px;height:14px;stroke:${isAbs?'var(--red)':'var(--orange)'};fill:none;stroke-width:2" viewBox="0 0 24 24">${isAbs?'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>':'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'}</svg>
+      </div>
+      <div class="act-l">
+        <div class="act-name">${a.student_name||'—'}</div>
+        <div class="act-sub">${a.subject_name||'—'} · ${a.filiere_name||'—'}${a.delay_minutes>0?' · Retard: '+a.delay_minutes+' min':''}</div>
+      </div>
+      <span class="badge ${isAbs?'badge-red':'badge-orange'}">${isAbs?'Absent':'Retard'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderTopAbsents(etuList){
+  const el = document.getElementById('topAbsents');
+  if(!etuList.length){ el.innerHTML='<div class="empty" style="padding:16px"><div class="empty-s">Aucune donnée</div></div>'; return; }
+  const sorted = [...etuList].sort((a,b)=>(b.absence_count||0)-(a.absence_count||0)).slice(0,5);
+  const max    = sorted[0]?.absence_count||1;
+  el.innerHTML = sorted.map((s,i)=>{
+    const abs = s.absence_count||0;
+    const pct = Math.round(abs/max*100);
+    const c   = abs>=20?'var(--red)':abs>=6?'var(--orange)':'var(--blue)';
+    return `<div style="padding:6px 16px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:11px;font-weight:700;color:var(--muted);width:14px">${i+1}</span>
+      <div class="stu-av" style="width:26px;height:26px;font-size:9px">${ini(s.first_name,s.last_name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.first_name} ${s.last_name}</div>
+        <div style="height:5px;background:#EEF2FF;border-radius:10px;margin-top:3px;overflow:hidden"><div style="height:100%;background:${c};width:${pct}%;border-radius:10px"></div></div>
+      </div>
+      <span style="font-size:12px;font-weight:800;color:${c}">${abs}</span>
+    </div>`;
+  }).join('');
+}
+
+async function renderEvoDashChart(){
+  const labels=[], absVals=[], retVals=[], months=[];
+  const now = new Date();
+  for(let i=5;i>=0;i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    labels.push(d.toLocaleDateString('fr-FR',{month:'short'}));
+    months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));
+  }
+  const results = await Promise.all(months.map(m=>apiFetch('absences&month='+m)));
+  results.forEach(d=>{
+    const list = d?(Array.isArray(d)?d:(d.data||[])):[];
+    absVals.push(list.filter(a=>a.is_absent==1||a.is_absent===true).length);
+    retVals.push(list.filter(a=>!(a.is_absent==1||a.is_absent===true)&&a.delay_minutes>0).length);
+  });
+  const ctx = document.getElementById('evoChart');
+  if(!ctx) return;
+  if(window._evo) window._evo.destroy();
+  window._evo = new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Absences',data:absVals,borderColor:'#C9184A',backgroundColor:'rgba(201,24,74,.08)',borderWidth:2.5,fill:true,tension:.45,pointRadius:4,pointHoverRadius:6},
+      {label:'Retards', data:retVals,borderColor:'#FF6B2B',backgroundColor:'rgba(255,107,43,.06)',borderWidth:2,fill:true,tension:.45,pointRadius:4,pointHoverRadius:6}
+    ]},
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{family:'Poppins',size:11},color:'#8892a4'}},
+        y:{grid:{color:'#F0F4FF'},ticks:{font:{family:'Poppins',size:11},color:'#8892a4',stepSize:1},beginAtZero:true,min:0}
+      },
+      responsive:true,maintainAspectRatio:false
+    }
+  });
+}
+
+/* ══════════════════════════════════════════
+   ÉTUDIANTS
+═══════════════════════════════════════════ */
+async function loadEtudiants(){
+  document.getElementById('etuTbody').innerHTML='<tr><td colspan="7" style="text-align:center;padding:24px"><div class="pulse" style="width:80px;margin:auto"></div></td></tr>';
+  const d = await apiFetch('students');
+  allEtudiants = d?(Array.isArray(d)?d:(d.data||[])):[];
+
+  const total  = allEtudiants.length;
+  const actifs = allEtudiants.filter(s=>s.is_active==1).length;
+  const alerte = allEtudiants.filter(s=>(s.absence_count||0)>=6).length;
+  const mois   = allEtudiants.filter(s=>{
+    if(!s.created_at) return false;
+    const dc=new Date(s.created_at),n=new Date();
+    return dc.getMonth()===n.getMonth()&&dc.getFullYear()===n.getFullYear();
+  }).length;
+
+  setEl('etuTotal',    total);
+  setEl('etuActifs',   actifs);
+  setEl('etuAlerte',   alerte);
+  setEl('etuCeMois',   mois);
+  setEl('etuPctActifs',total?Math.round(actifs/total*100)+'% du total':'—');
+  setEl('etuTotalLabel',total+' étudiant'+(total>1?'s':'')+' enregistré'+(total>1?'s':''));
+
+  // Populate filière filter
+  const selF = document.getElementById('filterFiliere');
+  const curVal = selF.value;
+  selF.innerHTML='<option value="">Toutes</option>'+filieres.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+  selF.value = curVal;
+
+  applyEtuFilters();
+}
+
+function applyEtuFilters(){
+  const search  = (document.getElementById('searchEtu').value||'').toLowerCase();
+  const filiere = document.getElementById('filterFiliere').value;
+  const statut  = document.getElementById('filterStatutEtu').value;
+  const sort    = document.getElementById('filterSort').value;
+
+  filteredEtudiants = allEtudiants.filter(s=>{
+    const name = (s.first_name+' '+s.last_name).toLowerCase();
+    return (!search || name.includes(search)||(s.email||'').toLowerCase().includes(search)||(s.code_apogee||'').toLowerCase().includes(search))
+        && (!filiere || String(s.filiere_id)===filiere)
+        && (statut===''||String(s.is_active)===statut);
+  });
+
+  filteredEtudiants.sort((a,b)=>{
+    if(sort==='name')     return (a.first_name+a.last_name).localeCompare(b.first_name+b.last_name);
+    if(sort==='recent')   return new Date(b.created_at)-new Date(a.created_at);
+    if(sort==='code')     return (a.code_apogee||'').localeCompare(b.code_apogee||'');
+    if(sort==='absences') return (b.absence_count||0)-(a.absence_count||0);
+    return 0;
+  });
+
+  etuPage = 1;
+  renderEtuPage();
+}
+
+function renderEtuPage(){
+  const start = (etuPage-1)*ETU_PER_PAGE;
+  const page  = filteredEtudiants.slice(start, start+ETU_PER_PAGE);
+  if(currentEtuView==='table') renderEtuTable(page);
+  else renderEtuGrid(page);
+  renderEtuPagination();
+}
+
+function getEtuBadge(s){
+  if(s.is_active==0||!s.is_active) return '<span class="badge badge-red">Inactif</span>';
+  const a = s.absence_count||0;
+  if(a>=20) return '<span class="badge badge-red">Critique</span>';
+  if(a>=6)  return '<span class="badge badge-orange">Alerte</span>';
+  if(a>=3)  return '<span class="badge badge-purple">Attention</span>';
+  return '<span class="badge badge-green">Actif</span>';
+}
+
+function getFiliereName(id){ const f=filieres.find(f=>String(f.id)===String(id)); return f?f.name:'—'; }
+
+function renderEtuTable(page){
+  const tbody = document.getElementById('etuTbody');
+  if(!page.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><div class="empty-t">Aucun étudiant trouvé</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = page.map(s=>`
+    <tr>
+      <td><div class="stu-cell"><div class="stu-av">${ini(s.first_name,s.last_name)}</div><div><div class="stu-name">${s.first_name} ${s.last_name}</div><div class="stu-sub">${s.email||'—'}</div></div></div></td>
+      <td><span style="font-family:monospace;background:#F4F6FB;padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:700">${s.code_apogee||'—'}</span></td>
+      <td style="font-size:11px">${getFiliereName(s.filiere_id)}</td>
+      <td style="font-size:11px;color:var(--muted)">${s.campus_name||'—'}</td>
+      <td>${getEtuBadge(s)}</td>
+      <td style="font-size:12px;font-weight:700;color:${(s.absence_count||0)>=6?'var(--red)':'var(--txt)'}">${s.absence_count||0}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button style="width:28px;height:28px;border-radius:7px;border:1px solid var(--brd);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="editEtu(${s.id})" title="Modifier">
+            <svg style="width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button style="width:28px;height:28px;border-radius:7px;border:1px solid var(--brd);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="openJustifFor(${s.id},'${esc(s.first_name+' '+s.last_name)}')" title="Justifier absence">
+            <svg style="width:12px;height:12px;stroke:var(--green);fill:none;stroke-width:2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderEtuGrid(page){
+  const gc = document.getElementById('etuGridContainer');
+  if(!page.length){ gc.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-s">Aucun étudiant trouvé</div></div>'; return; }
+  gc.innerHTML = page.map(s=>`
+    <div onclick="editEtu(${s.id})" style="border:1px solid var(--brd);border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:#fff;transition:all .15s" onmouseover="this.style.borderColor='var(--blue)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--brd)';this.style.transform=''">
+      <div style="width:52px;height:52px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px">${ini(s.first_name,s.last_name)}</div>
+      <div style="font-weight:700;font-size:12px;color:var(--txt)">${s.first_name} ${s.last_name}</div>
+      <div style="font-size:10px;color:var(--muted);margin:3px 0">${s.code_apogee||'—'}</div>
+      <div style="font-size:10px;font-weight:600;color:var(--blue);background:var(--blue-bg);padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px">${getFiliereName(s.filiere_id)}</div>
+    </div>`).join('');
+}
+
+function renderEtuPagination(){
+  const total = filteredEtudiants.length;
+  const pages = Math.ceil(total/ETU_PER_PAGE);
+  const start = (etuPage-1)*ETU_PER_PAGE+1;
+  const end   = Math.min(etuPage*ETU_PER_PAGE,total);
+  const pagi  = document.getElementById('etuPagi');
+  pagi.innerHTML=`<span>${total?start+'–'+end+' sur '+total+' étudiant'+(total>1?'s':''):'Aucun résultat'}</span>`;
+  const btns = document.createElement('div'); btns.style.display='flex'; btns.style.gap='4px';
+  const prev = document.createElement('button'); prev.className='pagi-btn'; prev.textContent='‹'; prev.disabled=etuPage<=1; prev.onclick=()=>{etuPage--;renderEtuPage();}; btns.appendChild(prev);
+  for(let i=1;i<=pages;i++){
+    if(pages>7&&i>2&&i<pages-1&&Math.abs(i-etuPage)>1){ if(i===3||i===pages-2){const d=document.createElement('button');d.className='pagi-btn';d.textContent='…';btns.appendChild(d);} continue; }
+    const b=document.createElement('button'); b.className='pagi-btn'+(i===etuPage?' active':''); b.textContent=i; b.onclick=((p)=>()=>{etuPage=p;renderEtuPage();})(i); btns.appendChild(b);
+  }
+  const next=document.createElement('button'); next.className='pagi-btn'; next.textContent='›'; next.disabled=etuPage>=pages; next.onclick=()=>{etuPage++;renderEtuPage();}; btns.appendChild(next);
+  pagi.appendChild(btns);
+}
+
+function setEtuView(v){
+  currentEtuView = v;
+  document.getElementById('etuTableView').style.display = v==='table'?'':'none';
+  document.getElementById('etuGridView').style.display  = v==='grid' ?'':'none';
+  document.getElementById('btnEtuTable').style.background = v==='table'?'var(--blue-bg)':'#fff';
+  document.getElementById('btnEtuGrid').style.background  = v==='grid' ?'var(--blue-bg)':'#fff';
+  document.getElementById('btnEtuTable').querySelector('svg').style.stroke = v==='table'?'var(--blue)':'var(--muted)';
+  document.getElementById('btnEtuGrid').querySelector('svg').style.stroke  = v==='grid' ?'var(--blue)':'var(--muted)';
+  renderEtuPage();
+}
+
+function editEtu(id){
+  const s = allEtudiants.find(s=>s.id==id); if(!s) return;
+  document.getElementById('modalAddTitle').textContent = "Modifier l'étudiant";
+  document.getElementById('stuEditId').value  = s.id;
+  document.getElementById('stuFn').value      = s.first_name||'';
+  document.getElementById('stuLn').value      = s.last_name||'';
+  document.getElementById('stuEmail').value   = s.email||'';
+  document.getElementById('stuCode').value    = s.code_apogee||'';
+  document.getElementById('stuFiliere').value = s.filiere_id||'';
+  document.getElementById('stuCampus').value  = s.campus_id||'';
+  document.getElementById('stuStatut').value  = s.is_active!=null?String(s.is_active):'1';
+  if(s.filiere_id) loadGroupesAssist(s.filiere_id);
+  openModal('modalAddStudent');
+}
+
+function openJustifFor(sid, name){
+  const sel = document.getElementById('justifEtu');
+  if(sel) sel.value = sid;
+  openModal('modalJustifier');
+}
+
+/* ══════════════════════════════════════════
+   ABSENCES — chargement complet
+═══════════════════════════════════════════ */
+async function loadAbsences(){
+  document.getElementById('absTbody').innerHTML='<tr><td colspan="8" style="text-align:center;padding:24px"><div class="pulse" style="width:80px;margin:auto"></div></td></tr>';
+
+  // Charger toutes les absences (sans filtre de date pour avoir les stats globales)
+  const [allRes, todayRes] = await Promise.all([
+    apiFetch('absences'),
+    apiFetch('absences&date='+today)
+  ]);
+
+  allAbsences = allRes?(Array.isArray(allRes)?allRes:(allRes.data||[])):[];
+  const todayList = todayRes?(Array.isArray(todayRes)?todayRes:(todayRes.data||[])):[];
+
+  // Stats
+  const totalAbs   = allAbsences.filter(a=>a.is_absent==1||a.is_absent===true).length;
+  const totalRet   = allAbsences.filter(a=>!(a.is_absent==1||a.is_absent===true)&&a.delay_minutes>0).length;
+  const totalJust  = allAbsences.filter(a=>a.is_justified==1||a.is_justified===true).length;
+  const totalNonJ  = allAbsences.filter(a=>(a.is_absent==1||a.is_absent===true)&&!(a.is_justified==1||a.is_justified===true)).length;
+  const absToday   = todayList.filter(a=>a.is_absent==1||a.is_absent===true).length;
+
+  setEl('sTotalAbs',     totalAbs);
+  setEl('sTotalRetards', totalRet);
+  setEl('sTotalJust',    totalJust);
+  setEl('sTotalNonJust', totalNonJ);
+  setEl('sAbsJour',      absToday+' aujourd\'hui');
+  setEl('sPctJust',      totalAbs?Math.round(totalJust/totalAbs*100)+'% des absences':'—');
+  setEl('absTotalLabel', totalAbs+' absence(s) enregistrée(s)');
+
+  // Alertes par étudiant (grouper)
+  const byStudent = {};
+  allAbsences.forEach(a=>{
+    const sid = a.student_id; if(!sid) return;
+    if(!byStudent[sid]) byStudent[sid] = {name:a.student_name, count:0};
+    if(a.is_absent==1||a.is_absent===true) byStudent[sid].count++;
+  });
+  const counts = Object.values(byStudent).map(v=>v.count);
+  setEl('sTotalAlertes', counts.filter(c=>c>=6).length);
+  setEl('s3',  counts.filter(c=>c>=3 &&c<6).length);
+  setEl('s6',  counts.filter(c=>c>=6 &&c<20).length);
+  setEl('s20', counts.filter(c=>c>=20&&c<40).length);
+  setEl('s40', counts.filter(c=>c>=40&&c<72).length);
+  setEl('s72', counts.filter(c=>c>=72).length);
+
+  // Populate matière filter
+  const subjects = [...new Set(allAbsences.map(a=>a.subject_name).filter(Boolean))];
+  const sel = document.getElementById('absFilterSubject');
+  sel.innerHTML = '<option value="">Toutes matières</option>'+subjects.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+  // Tabs counts
+  const todayStr = today;
+  setEl('atc-all',         allAbsences.length);
+  setEl('atc-today',       todayList.length);
+  setEl('atc-justified',   allAbsences.filter(a=>a.is_justified==1||a.is_justified===true).length);
+  setEl('atc-unjustified', totalNonJ);
+  setEl('atc-alerts',      counts.filter(c=>c>=3).length);
+
+  applyAbsFilters();
+}
+
+function switchAbsTab(tab){
+  currentAbsTab = tab;
+  absPage = 1;
+  document.querySelectorAll('.abs-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('atab-'+tab)?.classList.add('active');
+
+  const isAlerts = tab==='alerts';
+  document.getElementById('absPanelMain').style.display   = isAlerts?'none':'';
+  document.getElementById('absPanelAlerts').style.display = isAlerts?'':'none';
+
+  if(isAlerts) renderAbsAlerts();
+  else applyAbsFilters();
+}
+
+function applyAbsFilters(){
+  if(currentAbsTab==='alerts'){ renderAbsAlerts(); return; }
+
+  const search  = (document.getElementById('absSearchInput').value||'').toLowerCase();
+  const subject = document.getElementById('absFilterSubject').value;
+  const dfrom   = document.getElementById('absDateFrom').value;
+  const dto     = document.getElementById('absDateTo').value;
+
+  let base = allAbsences;
+  if(currentAbsTab==='today')       base = base.filter(a=>a.session_date===today||(a.created_at||'').startsWith(today));
+  if(currentAbsTab==='justified')   base = base.filter(a=>a.is_justified==1||a.is_justified===true);
+  if(currentAbsTab==='unjustified') base = base.filter(a=>(a.is_absent==1||a.is_absent===true)&&!(a.is_justified==1||a.is_justified===true));
+
+  filteredAbs = base.filter(a=>{
+    const name = (a.student_name||'').toLowerCase();
+    const mat  = (a.subject_name||'').toLowerCase();
+    const date = a.session_date||a.created_at||'';
+    return (!search  || name.includes(search)||mat.includes(search))
+        && (!subject || a.subject_name===subject)
+        && (!dfrom   || date>=dfrom)
+        && (!dto     || date<=dto);
+  });
+
+  absPage = 1;
+  renderAbsPage();
+}
+
+function renderAbsPage(){
+  const start = (absPage-1)*ABS_PER_PAGE;
+  const page  = filteredAbs.slice(start, start+ABS_PER_PAGE);
+  const tbody = document.getElementById('absTbody');
+
+  if(!page.length){
+    tbody.innerHTML='<tr><td colspan="8"><div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t">Aucune absence trouvée</div></div></td></tr>';
+  } else {
+    tbody.innerHTML = page.map(a=>{
+      const isAbs  = a.is_absent==1||a.is_absent===true;
+      const isJust = a.is_justified==1||a.is_justified===true;
+      return `<tr>
+        <td><div class="stu-cell"><div class="stu-av">${iniStr(a.student_name)}</div><div class="stu-name">${a.student_name||'—'}</div></div></td>
+        <td style="font-size:11.5px;font-weight:600">${a.subject_name||'—'}</td>
+        <td style="font-size:11px">${fmt(a.session_date||a.created_at)}</td>
+        <td><span class="badge ${isAbs?'badge-red':'badge-orange'}">${isAbs?'Absent':'Retard'}</span></td>
+        <td style="font-size:11.5px;font-weight:700;color:var(--orange)">${a.delay_minutes>0?a.delay_minutes+' min':'—'}</td>
+        <td style="font-size:12px;font-weight:700;color:${(a.total_absences||0)>=6?'var(--red)':'var(--txt)'}">${a.total_absences||0}</td>
+        <td><span class="badge ${isJust?'badge-green':'badge-gray'}">${isJust?'Justifiée':'Non justifiée'}</span></td>
+        <td>${!isJust?`<button class="btn btn-sm" style="background:var(--purple-bg);color:var(--purple);padding:4px 10px" onclick="openJustifFor(${a.student_id||0},'${esc(a.student_name||'')}')">Justifier</button>`:'<span style="font-size:10px;color:var(--green)">✓</span>'}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Pagination
+  const total = filteredAbs.length;
+  const pages = Math.ceil(total/ABS_PER_PAGE);
+  setEl('absPagInfo', total?(((absPage-1)*ABS_PER_PAGE+1)+'–'+Math.min(absPage*ABS_PER_PAGE,total)+' sur '+total):'—');
+  const btnsEl = document.getElementById('absPagBtns');
+  btnsEl.innerHTML='';
+  if(pages>1){
+    const prev=document.createElement('button'); prev.className='pagi-btn'; prev.textContent='‹'; prev.disabled=absPage<=1; prev.onclick=()=>{absPage--;renderAbsPage();}; btnsEl.appendChild(prev);
+    for(let i=1;i<=pages;i++){
+      const b=document.createElement('button'); b.className='pagi-btn'+(i===absPage?' active':''); b.textContent=i; b.onclick=((p)=>()=>{absPage=p;renderAbsPage();})(i); btnsEl.appendChild(b);
+    }
+    const next=document.createElement('button'); next.className='pagi-btn'; next.textContent='›'; next.disabled=absPage>=pages; next.onclick=()=>{absPage++;renderAbsPage();}; btnsEl.appendChild(next);
+  }
+}
+
+function renderAbsAlerts(){
+  const byStudent={};
+  allAbsences.forEach(a=>{
+    const sid=a.student_id; if(!sid) return;
+    if(!byStudent[sid]) byStudent[sid]={id:sid,name:a.student_name||'—',filiere:a.filiere_name||'—',absences:{},total:0};
+    const subj=a.subject_name||'N/A';
+    if(!byStudent[sid].absences[subj]) byStudent[sid].absences[subj]=0;
+    if(a.is_absent==1||a.is_absent===true){ byStudent[sid].absences[subj]++; byStudent[sid].total++; }
+  });
+  const alerts = Object.values(byStudent).filter(s=>s.total>=3).sort((a,b)=>b.total-a.total);
+  const tbody = document.getElementById('absTbodyAlerts');
+  if(!alerts.length){
+    tbody.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-t" style="color:var(--green)">✅ Aucun étudiant en alerte</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = alerts.flatMap(s=>
+    Object.entries(s.absences).map(([subj,cnt])=>{
+      const lvl=cnt>=20?{c:'var(--red)',l:'Perd 1 rattrapage',s:'≥20'}:cnt>=6?{c:'var(--orange)',l:'Note moy. 00/20',s:'≥6'}:{c:'#8B6000',l:'Note part. 00/20',s:'≥3'};
+      return `<tr>
+        <td><div class="stu-cell"><div class="stu-av">${iniStr(s.name)}</div><div class="stu-name">${s.name}</div></div></td>
+        <td style="font-size:11px"><span class="badge badge-blue">${s.filiere}</span></td>
+        <td style="font-weight:800;font-size:14px;color:${lvl.c}">${cnt}</td>
+        <td style="font-weight:700;font-size:12px;color:${lvl.c}">${lvl.s}</td>
+        <td style="font-size:11px">${subj}</td>
+        <td><button class="btn btn-sm" style="background:var(--assist-bg);color:var(--assist)" onclick="openJustifFor(${s.id},'${esc(s.name)}')">Justifier</button></td>
+      </tr>`;
+    })
+  ).join('');
+}
+
+function resetAbsFilters(){
+  document.getElementById('absSearchInput').value = '';
+  document.getElementById('absFilterSubject').value = '';
+  document.getElementById('absDateFrom').value = today;
+  document.getElementById('absDateTo').value   = today;
+  applyAbsFilters();
+}
+
+function exportAbsCSV(){
+  const headers=['Étudiant','Matière','Date','Type','Retard(min)','Total abs.','Statut'];
+  const rows=filteredAbs.map(a=>[
+    a.student_name||'', a.subject_name||'', a.session_date||'',
+    (a.is_absent==1||a.is_absent===true)?'Absent':'Retard',
+    a.delay_minutes||0, a.total_absences||0,
+    (a.is_justified==1||a.is_justified===true)?'Justifiée':'Non justifiée'
+  ]);
+  const csv=[headers,...rows].map(r=>r.join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='absences_hem_'+today+'.csv'; a.click();
+}
+
+/* ══════════════════════════════════════════
+   JUSTIFICATIONS
+═══════════════════════════════════════════ */
+async function loadJustifications(){
+  const filter = document.getElementById('justifFilter').value;
+  const d = await apiFetch('absences'+(filter?'&justif_status='+filter:''));
+  const list = d?(Array.isArray(d)?d:(d.data||[])):[];
+
+  const pending  = list.filter(a=>(a.is_absent==1||a.is_absent===true)&&!(a.is_justified==1||a.is_justified===true)).length;
+  const accepted = list.filter(a=>a.is_justified==1||a.is_justified===true).length;
+  setEl('justifStatPending', pending);
+  setEl('justifStatAcc',     accepted);
+  setEl('justifStatRef',     '—');
+
+  const container = document.getElementById('justifContainer');
+  const toShow = list.filter(a=>a.is_absent==1||a.is_absent===true);
+  if(!toShow.length){
+    container.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t">Aucune absence à traiter</div></div>';
+    return;
+  }
+  container.innerHTML = toShow.map(a=>`
+    <div class="justif-item" id="jrow-${a.id}">
+      <div class="stu-av">${iniStr(a.student_name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:12px">${a.student_name||'—'}</div>
+        <div style="font-size:10px;color:var(--muted)">${a.subject_name||'—'} · ${fmt(a.session_date||a.created_at)} · ${a.filiere_name||'—'}</div>
+      </div>
+      <span class="badge ${(a.is_justified==1||a.is_justified===true)?'badge-green':'badge-orange'}">${(a.is_justified==1||a.is_justified===true)?'Justifiée':'En attente'}</span>
+      ${!(a.is_justified==1||a.is_justified===true)?`<div style="display:flex;gap:6px;margin-left:8px">
+        <button class="btn btn-sm btn-green" style="padding:5px 10px" onclick="doJustifAbs(${a.id},this)">✓ Justifier</button>
+      </div>`:''}
+    </div>`).join('');
+}
+
+async function doJustifAbs(absId, btn){
+  btn.disabled=true; btn.textContent='...';
+  const r = await apiFetch('absences&id='+absId,{method:'PUT',body:JSON.stringify({is_justified:1,justified_reason:'Justifié par assistante'})});
+  if(r){
+    const row = document.getElementById('jrow-'+absId);
+    if(row){
+      const badge=row.querySelector('.badge'); if(badge){badge.className='badge badge-green';badge.textContent='Justifiée';}
+      const btns=row.querySelector('div[style*="margin-left:8px"]'); if(btns) btns.remove();
+    }
+    showToast('Absence justifiée avec succès','success');
+    loadJustifications();
+  }else{
+    btn.disabled=false; btn.textContent='✓ Justifier';
+    showToast('Erreur lors de la justification','error');
+  }
+}
+
+/* ══════════════════════════════════════════
+   STATS
+═══════════════════════════════════════════ */
+async function loadStats(){
+  const period = document.getElementById('statsPeriod').value;
+
+  const [statsRes, alertsRes, avRes] = await Promise.all([
+    apiFetch('stats&period='+period),
+    apiFetch('stats&sub=alerts'),
+    apiFetch('stats&sub=avancement')
+  ]);
+
+  const stats  = statsRes||{};
+  const alerts = alertsRes?(Array.isArray(alertsRes)?alertsRes:(alertsRes.data||[])):[];
+  const avList = avRes?(Array.isArray(avRes)?avRes:(avRes.data||[])):[];
+
+  setEl('statTotalAbs',  stats.total_absences  ||'—');
+  setEl('statTotalRet',  stats.total_retards   ||'—');
+  setEl('statTauxPres',  stats.taux_presence   ? stats.taux_presence+'%' : '—');
+  setEl('statAlertes',   stats.alertes_count   ||'—');
+
+  // Alertes table
+  setEl('alertesCount', alerts.length+' étudiant(s)');
+  const ac = document.getElementById('alertesContainer');
+  ac.innerHTML = alerts.length ? alerts.map(a=>{
+    const cfg = a.absence_count>=20?{e:'🔴',c:'var(--red)',l:a.absence_count>=40?'Perd 2 rattrapages':'Perd 1 rattrapage'}
+              : a.absence_count>=6?{e:'🟠',c:'var(--orange)',l:'Note moyenne 00/20'}
+              : {e:'⚠️',c:'#8B6000',l:'Note participation 00/20'};
+    return `<div class="alrt-item">
+      <div style="width:36px;height:36px;border-radius:9px;background:${cfg.c}18;display:flex;align-items:center;justify-content:center;font-size:16px">${cfg.e}</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:12px">${a.student_name||'—'}</div><div style="font-size:10px;color:var(--muted)">${a.subject_name||'—'} · ${a.filiere_name||'—'}</div></div>
+      <div style="text-align:right;flex-shrink:0"><div style="font-size:16px;font-weight:800;color:${cfg.c}">${a.absence_count}</div><div style="font-size:10px;color:var(--muted)">${cfg.l}</div></div>
+      <button class="btn btn-sm" style="background:${cfg.c}18;color:${cfg.c};margin-left:8px" onclick="openModal('modalSendMail')">📧</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div class="empty-t" style="color:var(--green)">✅ Aucun étudiant en alerte</div></div>';
+
+  // Avancement
+  const avEl = document.getElementById('avancementStats');
+  avEl.innerHTML = avList.length ? avList.map(m=>{
+    const pct = m.progress_percent||0;
+    const c   = pct>=80?'var(--green)':pct>=50?'var(--blue)':'var(--orange)';
+    return `<div><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:11.5px"><span style="font-weight:600">${m.subject_name||'—'}</span><span style="font-weight:700;color:${c}">${m.done_sessions||0}/${m.total_sessions||0} séances (${pct}%)</span></div><div style="height:8px;background:#EEF2FF;border-radius:20px;overflow:hidden"><div style="height:100%;border-radius:20px;background:${c};width:${pct}%"></div></div></div>`;
+  }).join('') : '<div class="empty"><div class="empty-s">Aucune donnée d\'avancement</div></div>';
+
+  renderStatsCharts(stats.par_filiere||[], stats);
+}
+
+function renderStatsCharts(parFiliere, stats){
+  const fc = document.getElementById('statFilChart');
+  if(fc){
+    if(window._fc) window._fc.destroy();
+    window._fc = new Chart(fc,{
+      type:'bar',
+      data:{labels:parFiliere.map(f=>f.filiere_name||'—'),datasets:[{data:parFiliere.map(f=>f.absence_count||0),backgroundColor:'#C9184A33',borderColor:'#C9184A',borderWidth:2,borderRadius:8}]},
+      options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'#F0F4FF'}}},responsive:true,maintainAspectRatio:false}
+    });
+  }
+  const pc = document.getElementById('statPieChart');
+  if(pc){
+    if(window._pc) window._pc.destroy();
+    const absVal = stats.total_absences||65, retVal = stats.total_retards||20, justVal = stats.total_justified||15;
+    window._pc = new Chart(pc,{
+      type:'doughnut',
+      data:{labels:['Absences','Retards','Justifiées'],datasets:[{data:[absVal,retVal,justVal],backgroundColor:['#C9184A','#FF6B2B','#2DC653'],borderWidth:0}]},
+      options:{plugins:{legend:{display:true,position:'bottom',labels:{font:{family:'Poppins',size:10},padding:12}}},cutout:'60%',responsive:true,maintainAspectRatio:false}
+    });
+  }
+}
+
+/* ══════════════════════════════════════════
+   APPELS NON FAITS
+═══════════════════════════════════════════ */
+async function loadAppels(){
+  const date = document.getElementById('appelsDate').value||today;
+  const d    = await apiFetch('sessions&date='+date+'&no_appel=1');
+  const list = d?(Array.isArray(d)?d:(d.data||[])):[];
+  setEl('appelsCount', list.length+' séance(s) sans appel');
+  const el = document.getElementById('appelsContainer');
+  if(!list.length){
+    el.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="empty-t" style="color:var(--green)">✅ Tous les appels sont faits</div><div class="empty-s">Aucune séance en attente</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(a=>`
+    <div class="appel-row">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:40px;height:40px;border-radius:10px;background:var(--orange-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg style="width:16px;height:16px;stroke:var(--orange);fill:none;stroke-width:2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:12px">${a.subject_name||'—'} — ${a.filiere_name||'—'} · Groupe ${a.group_id||'—'}</div>
+          <div style="font-size:10.5px;color:var(--muted)">${a.professor_name||'—'} · ${a.start_time||'—'}–${a.end_time||'—'}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge badge-orange">⏳ Non enregistré</span>
+        <button class="btn btn-sm" style="background:var(--blue-bg);color:var(--blue)" onclick="notifierProf('${esc(a.professor_name||'')}')">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Rappeler
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+async function notifierProf(name){
+  await apiFetch('send-reminder',{method:'POST',body:JSON.stringify({professor:name})});
+  showToast('Rappel envoyé à '+(name||'ce professeur'),'success');
+}
+
+async function notifierTous(){
+  const date = document.getElementById('appelsDate')?document.getElementById('appelsDate').value:today;
+  showSending('Envoi des rappels...');
+  await apiFetch('send-reminder-all',{method:'POST',body:JSON.stringify({date})});
+  setTimeout(()=>{ hideSending(); showToast('Rappels envoyés à tous les professeurs','success'); },1200);
+}
+
+/* ══════════════════════════════════════════
+   IMPORT CSV
+═══════════════════════════════════════════ */
+function loadImportPage(){
+  const sel = document.getElementById('importFiliere');
+  sel.innerHTML = '<option value="">Détecter automatiquement</option>'+filieres.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+}
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file) previewFile(file);
+}
+
+function previewCSV(input){
+  const file = input.files[0]; if(file) previewFile(file);
+}
+
+function previewFile(file){
+  setEl('csvFileName', '📄 '+file.name);
+  document.getElementById('btnImport').disabled = false;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const text = e.target.result;
+    const sep  = text.includes(';')?';':',';
+    const lines= text.trim().split('\n').filter(l=>l.trim());
+    if(lines.length<2){ showToast('Fichier CSV vide ou invalide','error'); return; }
+    const headers    = lines[0].split(sep).map(h=>h.trim().replace(/"/g,''));
+    csvPreviewData   = lines.slice(1).map(l=>l.split(sep).map(v=>v.trim().replace(/"/g,'')));
+    document.getElementById('previewCard').style.display = '';
+    setEl('previewCount', csvPreviewData.length+' lignes trouvées');
+    document.getElementById('previewHead').innerHTML  = headers.map(h=>`<th>${h}</th>`).join('');
+    document.getElementById('previewBody').innerHTML  = csvPreviewData.slice(0,10).map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+async function doImport(){
+  if(!csvPreviewData.length){ showToast('Aucun fichier sélectionné','error'); return; }
+  const filiere = document.getElementById('importFiliere').value;
+  const groupe  = document.getElementById('importGroupe').value;
+  showSending('Importation en cours...');
+  const r = await apiFetch('students/import',{method:'POST',body:JSON.stringify({data:csvPreviewData,filiere_id:filiere,group:groupe})});
+  setTimeout(()=>{
+    hideSending();
+    if(r){
+      const count = r.imported||csvPreviewData.length;
+      showToast(count+' étudiants importés avec succès','success');
+      importHistory.unshift({date:new Date().toLocaleDateString('fr-FR'),count,file:document.getElementById('csvFileName').textContent});
+      renderImportHistory();
+      resetImport();
+    }else{ showToast("Erreur lors de l'importation",'error'); }
+  },1500);
+}
+
+function resetImport(){
+  csvPreviewData = [];
+  document.getElementById('csvFile').value = '';
+  setEl('csvFileName','');
+  document.getElementById('previewCard').style.display = 'none';
+  document.getElementById('btnImport').disabled = true;
+}
+
+function renderImportHistory(){
+  const el = document.getElementById('importHistorique');
+  if(!importHistory.length){ el.innerHTML='<div class="empty" style="padding:16px"><div class="empty-s">Aucun import récent</div></div>'; return; }
+  el.innerHTML = importHistory.slice(0,5).map(h=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #f4f6fd">
+      <div style="width:32px;height:32px;border-radius:8px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg style="width:13px;height:13px;stroke:var(--green);fill:none;stroke-width:2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:700">${h.count} étudiants importés</div><div style="font-size:10px;color:var(--muted)">${h.date} · ${h.file}</div></div>
+    </div>`).join('');
+}
+
+function downloadTemplate(){
+  const csv='first_name,last_name,code_apogee,email,filiere\nYoussef,El Amrani,2024001,y.elamrani@hem.ma,GLSI-3\nImane,Essaidi,2024002,i.essaidi@hem.ma,GLSI-3\n';
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='template_etudiants_hem.csv'; a.click();
+}
+
+/* ══════════════════════════════════════════
+   ACTIONS MODALS
+═══════════════════════════════════════════ */
+async function saveStudent(){
+  const id   = document.getElementById('stuEditId').value;
+  const fn   = document.getElementById('stuFn').value.trim();
+  const ln   = document.getElementById('stuLn').value.trim();
+  const code = document.getElementById('stuCode').value.trim();
+  const fil  = document.getElementById('stuFiliere').value;
+  if(!fn||!ln||!code||!fil){ showToast('Prénom, nom, code apogée et filière sont requis','error'); return; }
+  const payload = {
+    first_name:  fn, last_name: ln,
+    email:       document.getElementById('stuEmail').value.trim(),
+    code_apogee: code, filiere_id: fil,
+    group_id:    document.getElementById('stuGroupe').value||null,
+    campus_id:   document.getElementById('stuCampus').value||null,
+    is_active:   document.getElementById('stuStatut').value,
+  };
+  showSending(id?'Modification...':'Enregistrement...');
+  const r = await apiFetch(id?'students&id='+id:'students',{method:id?'PUT':'POST',body:JSON.stringify(payload)});
+  hideSending();
+  if(r&&!r.error){
+    closeModal('modalAddStudent');
+    showToast(id?'Étudiant modifié ✓':'Étudiant ajouté ✓','success');
+    loadEtudiants(); loadDashboard();
+  }else{ showToast(r?.error||r?.message||"Erreur lors de l'enregistrement",'error'); }
+}
+
+async function saveJustif(){
+  const sid    = document.getElementById('justifEtu').value;
+  const mat    = document.getElementById('justifMat').value;
+  const date   = document.getElementById('justifDate').value;
+  const motif  = document.getElementById('justifMotif').value;
+  const comment= document.getElementById('justifComment').value;
+  if(!sid||!date){ showToast('Étudiant et date sont requis','error'); return; }
+  const payload = {student_id:sid,subject_id:mat,absence_date:date,justified_reason:motif+(comment?': '+comment:''),is_justified:1};
+  showSending('Enregistrement...');
+  const r = await apiFetch('absences/justify',{method:'POST',body:JSON.stringify(payload)});
+  hideSending();
+  if(r&&!r.error){ closeModal('modalJustifier'); showToast('Justification enregistrée','success'); loadAbsences(); loadJustifications(); }
+  else{ showToast(r?.message||'Erreur','error'); }
+}
+
+async function sendMail(){
+  const dest  = document.getElementById('mailDestinataires').value;
+  const objet = document.getElementById('mailObjet').value;
+  const msg   = document.getElementById('mailMessage').value;
+  closeModal('modalSendMail');
+  showSending('Envoi des emails...');
+  await apiFetch('send-mail',{method:'POST',body:JSON.stringify({target:dest,subject:objet,message:msg})});
+  setTimeout(()=>{ hideSending(); showToast('Email envoyé avec succès','success'); },1500);
+}
+
+/* ══════════════════════════════════════════
+   SELECTS DYNAMIQUES
+═══════════════════════════════════════════ */
+function populateFiliereSelects(){
+  const opts = '<option value="">Toutes</option>'+filieres.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+  const optsForm = '<option value="">Sélectionner...</option>'+filieres.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+  const el1=document.getElementById('filterFiliere'); if(el1) el1.innerHTML=opts;
+  const el2=document.getElementById('stuFiliere');    if(el2) el2.innerHTML=optsForm;
+  const el3=document.getElementById('importFiliere'); if(el3) el3.innerHTML='<option value="">Détecter automatiquement</option>'+filieres.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+}
+
+function populateMatiereSelects(){
+  const opts = '<option value="">Toutes</option>'+matieres.map(m=>`<option value="${m.id}">${m.name||m.subject_name}</option>`).join('');
+  const el1=document.getElementById('absFilterSubject'); if(el1) el1.innerHTML='<option value="">Toutes matières</option>'+matieres.map(m=>`<option value="${m.subject_name||m.name}">${m.name||m.subject_name}</option>`).join('');
+  const el2=document.getElementById('justifMat');        if(el2) el2.innerHTML=opts;
+}
+
+async function loadGroupesAssist(filiereId){
+  const sel = document.getElementById('stuGroupe');
+  sel.innerHTML = '<option value="">Sélectionner...</option>';
+  if(!filiereId) return;
+  const d = await apiFetch('groups');
+  const list = d?(Array.isArray(d)?d:(d.data||[])):[];
+  list.filter(g=>String(g.filiere_id)===String(filiereId))
+      .forEach(g=>sel.innerHTML+=`<option value="${g.id}">${g.name}</option>`);
+}
+
+/* ══════════════════════════════════════════
+   RECHERCHE GLOBALE
+═══════════════════════════════════════════ */
+let searchTimer = null;
+function handleGlobalSearch(val){
+  clearTimeout(searchTimer);
+  if(!val||val.length<2) return;
+  searchTimer = setTimeout(()=>{
+    showPage('etudiants');
+    document.getElementById('searchEtu').value = val;
+    applyEtuFilters();
+  },400);
+}
+
+/* ══════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════ */
+function setEl(id, val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+function show(id){ const el=document.getElementById(id); if(el) el.style.display=''; }
+function ini(fn,ln){ return ((fn||'?')[0]+(ln||'?')[0]).toUpperCase(); }
+function iniStr(name){ const p=(name||'??').split(' '); return ((p[0]||'?')[0]+(p[1]||'?')[0]).toUpperCase(); }
+function esc(s){ return s.replace(/'/g,"\\'"); }
+function fmt(d){ if(!d) return '—'; try{ return new Date(d).toLocaleDateString('fr-FR'); }catch(e){ return d; } }
+
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function showSending(txt){ setEl('sendingTxt',txt); document.getElementById('sendingOv').classList.add('show'); }
+function hideSending(){ document.getElementById('sendingOv').classList.remove('show'); }
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  setEl('toastMsg',msg);
+  document.getElementById('toastIco').innerHTML=
+    type==='success'?'<polyline points="20 6 9 17 4 12"/>':
+    type==='info'   ?'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>':
+    '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  t.className='toast '+type; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+
+function handleLogout(){
+  if(confirm('Voulez-vous vous déconnecter ?')){
+    ['token','user'].forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k);});
+    window.location.href='login.html';
+  }
+}
+
+// Populate justifEtu dynamiquement
+async function populateJustifEtu(){
+  const sel = document.getElementById('justifEtu');
+  if(allEtudiants.length){
+    sel.innerHTML = '<option value="">Sélectionner un étudiant...</option>'+allEtudiants.map(s=>`<option value="${s.id}">${s.first_name} ${s.last_name} (${s.code_apogee||'—'})</option>`).join('');
+  }
+}
+// Override openModal pour remplir justifEtu à la volée
+const _origOpen = openModal;
+window.openModal = function(id){
+  _origOpen(id);
+  if(id==='modalJustifier') populateJustifEtu();
+};
+
+// Hamburger
+document.getElementById('hbg').addEventListener('click',()=>{
+  document.getElementById('sb').classList.add('open');
+  document.getElementById('ov').classList.add('show');
+});
+document.getElementById('ov').addEventListener('click',()=>{
+  document.getElementById('sb').classList.remove('open');
+  document.getElementById('ov').classList.remove('show');
+});
+document.querySelectorAll('.modal-ov').forEach(m=>m.addEventListener('click',e=>{if(e.target===m) m.classList.remove('show');}));
+
+/* ══════════════════════════════════════════
+   DÉMARRAGE
+═══════════════════════════════════════════ */
+initUser();
+setDate();
+loadDashboard();
+setInterval(loadDashboard, 60000); // Refresh auto toutes les 60s
+</script>
+</body>
+</html>

@@ -22,7 +22,11 @@ function getStudents() {
         $params   = array_merge($params, [$like, $like, $like]);
     }
 
-    $sql = "SELECT s.*, f.name AS filiere_name, c.name AS campus_name
+    $sql = "SELECT s.*, f.name AS filiere_name, c.name AS campus_name,
+            COALESCE((
+                SELECT COUNT(*) FROM absences a 
+                WHERE a.student_id = s.id AND a.is_absent = 1
+            ), 0) AS absence_count
         FROM students s
         LEFT JOIN filieres f ON s.filiere_id = f.id
         LEFT JOIN campuses c ON s.campus_id = c.id

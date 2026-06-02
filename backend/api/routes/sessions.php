@@ -7,14 +7,16 @@ function getSessions() {
     if (!empty($_GET['filiere_id']))   { $where[] = 'se.filiere_id = ?';   $params[] = $_GET['filiere_id']; }
     if (!empty($_GET['date']))         { $where[] = 'se.session_date = ?'; $params[] = $_GET['date']; }
 
+    if (isset($_GET['no_appel']) && $_GET['no_appel'] == '1') {
+        $where[] = 'se.is_call_done = 0';
+    }
+
     $sql = "SELECT se.*,
                 sub.name AS subject_name,
                 sub.volume_horaire AS hours_total,
                 CONCAT(u.first_name, ' ', u.last_name) AS professor_name,
                 f.name AS filiere_name,
-                CASE WHEN EXISTS (
-                    SELECT 1 FROM absences a WHERE a.session_id = se.id
-                ) THEN 1 ELSE 0 END AS has_absences
+                se.is_call_done AS has_absences
             FROM sessions se
             JOIN subjects sub ON se.subject_id = sub.id
             JOIN users u ON se.professor_id = u.id

@@ -91,6 +91,7 @@ switch ($route) {
             if ($sub === 'student')   getStudentStats($parts[2] ?? null);
             if ($sub === 'subject')   getSubjectStats($parts[2] ?? null);
             if ($sub === 'alerts')    getAlerts();
+            if ($sub === 'dashboard') getDashboardEvolution();
             break;
         
         // ← AJOUTER CE NOUVEAU CASE :
