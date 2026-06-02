@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Rapports</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -131,10 +136,436 @@ tbody tr:last-child{border-bottom:none}
 #loader{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--muted);font-size:12px}
 .spinner{width:20px;height:20px;border:2px solid var(--brd);border-top:2px solid var(--blue);border-radius:50%;animation:spin .6s linear infinite;margin-right:10px}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ==================== */
+/* RESPONSIVE - Rapports */
+/* ==================== */
+
+/* Variables pour la sidebar */
+:root {
+  --sw: 220px;
+}
+
+/* Ajout du menu hamburger manquant */
+.hbg {
+  display: none;
+  position: fixed;
+  top: 13px;
+  left: 14px;
+  z-index: 200;
+  background: #fff;
+  border: 1px solid var(--brd);
+  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(67,97,238,.12);
+}
+.hbg svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--blue);
+  stroke-width: 2;
+  fill: none;
+}
+#ov {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 90;
+  backdrop-filter: blur(2px);
+}
+#ov.show {
+  display: block;
+}
+
+/* Tablette et desktop medium */
+@media(max-width: 1100px) {
+  .cards {
+    gap: 12px;
+  }
+  .card-val {
+    font-size: 24px;
+  }
+  .rapport-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Mobile paysage & tablettes */
+@media(max-width: 899px) {
+  .hbg {
+    display: flex;
+  }
+  .sb {
+    transform: translateX(-100%);
+  }
+  .sb.open {
+    transform: translateX(0);
+  }
+  .main {
+    margin-left: 0;
+  }
+  
+  .tb {
+    padding-left: 60px;
+    padding-right: 16px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 62px;
+  }
+  .tb-title {
+    font-size: 14px;
+  }
+  .tb-title span {
+    display: block;
+    font-size: 11px;
+    margin-left: 0;
+  }
+  
+  .content {
+    padding: 16px;
+  }
+  
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .card {
+    padding: 14px 16px;
+  }
+  .card-val {
+    font-size: 22px;
+  }
+  .card-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .card-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .rapport-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .rapport-card {
+    padding: 14px;
+  }
+  .rc-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .rc-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .rc-title {
+    font-size: 11px;
+  }
+  .rc-desc {
+    font-size: 10px;
+  }
+  
+  .grid2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .panel-hd {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .panel-hd > div:last-child {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-bar select,
+  .filter-bar input {
+    width: 100%;
+  }
+  
+  .tbl-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    min-width: 650px;
+  }
+  th, td {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  
+  .panel-body > div[style*="display:flex;align-items:center;justify-content:space-between"] {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+}
+
+/* Petit mobile */
+@media(max-width: 599px) {
+  .content {
+    padding: 12px;
+  }
+  
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .card {
+    padding: 12px;
+  }
+  .card-label {
+    font-size: 9px;
+  }
+  .card-val {
+    font-size: 20px;
+  }
+  .card-sub {
+    font-size: 9px;
+  }
+  
+  .rapport-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .rapport-card {
+    padding: 12px;
+  }
+  
+  .rc-footer {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .tb {
+    padding-left: 55px;
+    padding-right: 12px;
+  }
+  .tb-title {
+    font-size: 13px;
+  }
+  .tb-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+  }
+  .tb-bell {
+    width: 32px;
+    height: 32px;
+  }
+  .tb-bell svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .panel-hd h3 {
+    font-size: 12px;
+  }
+  
+  .btn {
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+  .btn svg {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .badge {
+    font-size: 8px;
+    padding: 2px 6px;
+  }
+  
+  .prog-bar {
+    min-width: 80px;
+  }
+  
+  /* Historique items */
+  #historiqueList > div {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+  #historiqueList > div > div:first-child {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* Très petit mobile */
+@media(max-width: 380px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .tb-title span {
+    display: none;
+  }
+  
+  .panel-hd > div:last-child {
+    flex-direction: column;
+  }
+  .panel-hd .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Support landscape sur mobile */
+@media(max-width: 899px) and (orientation: landscape) {
+  .sb {
+    width: 180px;
+  }
+  .tb {
+    min-height: 55px;
+  }
+  
+  .cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .cards .card {
+    padding: 10px;
+  }
+  .cards .card-val {
+    font-size: 20px;
+  }
+  
+  .rapport-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .filter-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .filter-bar select,
+  .filter-bar input {
+    width: auto;
+    flex: 1;
+  }
+  
+  .panel-hd {
+    flex-direction: row;
+    align-items: center;
+  }
+  .panel-hd > div:last-child {
+    width: auto;
+  }
+  
+  .rc-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* Desktop large */
+@media(min-width: 1400px) {
+  .content {
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .cards {
+    gap: 20px;
+  }
+  .card {
+    padding: 20px 24px;
+  }
+  .card-val {
+    font-size: 32px;
+  }
+  .rapport-grid {
+    gap: 20px;
+  }
+}
+
+/* Améliorations tactiles pour mobile */
+@media(max-width: 599px) {
+  button,
+  .btn,
+  .rapport-card,
+  .tb-bell,
+  .tb-avatar,
+  .filter-bar select,
+  .filter-bar input {
+    min-height: 40px;
+  }
+  
+  select,
+  input {
+    font-size: 14px !important;
+  }
+  
+  .rapport-card {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rapport-card:active {
+    background: var(--blue-bg);
+    transform: scale(0.98);
+  }
+}
+
+/* Scrollbar personnalisée pour les tables */
+.tbl-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+.tbl-wrap::-webkit-scrollbar-track {
+  background: var(--brd);
+  border-radius: 3px;
+}
+.tbl-wrap::-webkit-scrollbar-thumb {
+  background: var(--blue);
+  border-radius: 3px;
+}
+
+/* Animation pour le sidebar */
+.sb {
+  transition: transform 0.25s ease;
+}
+
+/* Animation pour les rapports cards */
+.rapport-card {
+  transition: all 0.2s ease;
+}
+
+/* Progress bar responsive */
+@media(max-width: 599px) {
+  .prog-bar {
+    min-width: 100px;
+  }
+  .rapportTable td:nth-child(4) {
+    min-width: 110px;
+  }
+}
+
+/* Badge dans les tableaux */
+.badge {
+  white-space: nowrap;
+}
 </style>
 </head>
 <body>
-
+<button class="hbg" id="hbg" aria-label="Menu">
+  <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div id="ov"></div>
 <!-- SIDEBAR -->
 <aside class="sb" id="sb">
   <div class="sb-logo">
@@ -357,7 +788,7 @@ tbody tr:last-child{border-bottom:none}
 </div>
 
 <script>
-const API = 'http://localhost/gestion-absences/backend/api/index.php';
+const API = 'http://localhost:8888/gestion-absences/backend/api/index.php';
 function getToken(){return localStorage.getItem('token')||sessionStorage.getItem('token')||'';}
 async function apiFetch(route){
   try{
@@ -661,6 +1092,25 @@ function imprimerRapport(){
 // INIT
 loadStats();
 loadFilieres();
+
+document.addEventListener('DOMContentLoaded', function() {
+  const hbg = document.getElementById('hbg');
+  const sb = document.getElementById('sb');
+  const ov = document.getElementById('ov');
+  
+  if (hbg && sb && ov) {
+    hbg.addEventListener('click', function(e) {
+      e.stopPropagation();
+      sb.classList.add('open');
+      ov.classList.add('show');
+    });
+    
+    ov.addEventListener('click', function() {
+      sb.classList.remove('open');
+      ov.classList.remove('show');
+    });
+  }
+});
 </script>
 </body>
 </html>

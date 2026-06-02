@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Sauvegardes</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -109,6 +114,382 @@ tr:hover td{background:#fafbff}
   .main{margin-left:0}.top{padding-left:60px}
   .stats-row{grid-template-columns:repeat(2,1fr)}
   .sauvegarde-grid{grid-template-columns:1fr}
+}
+/* ==================== */
+/* RESPONSIVE - Sauvegardes */
+/* ==================== */
+
+/* Tablette et desktop medium */
+@media(max-width: 1100px) {
+  .stats-row {
+    gap: 12px;
+  }
+  .sc-val {
+    font-size: 22px;
+  }
+  .sauvegarde-grid {
+    gap: 12px;
+  }
+}
+
+/* Mobile paysage & tablettes */
+@media(max-width: 899px) {
+  .hbg {
+    display: flex;
+  }
+  .sb {
+    transform: translateX(-100%);
+  }
+  .sb.open {
+    transform: translateX(0);
+  }
+  .main {
+    margin-left: 0;
+  }
+  
+  .top {
+    padding-left: 60px;
+    padding-right: 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--th);
+  }
+  .top-brand-sub {
+    display: none;
+  }
+  .top-user-info {
+    display: none;
+  }
+  .top-date span {
+    display: none;
+  }
+  .top-date svg:first-child {
+    margin: 0;
+  }
+  
+  .cnt {
+    padding: 16px;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sc {
+    padding: 14px;
+  }
+  .sc-icon-wrap {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+  }
+  .sc-icon-wrap svg {
+    width: 18px;
+    height: 18px;
+  }
+  .sc-val {
+    font-size: 22px;
+  }
+  .sc-lbl {
+    font-size: 10px;
+  }
+  
+  .sauvegarde-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .sv-card {
+    padding: 14px;
+  }
+  .sv-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sv-title {
+    font-size: 12px;
+  }
+  .sv-desc {
+    font-size: 10px;
+  }
+  .sv-actions {
+    flex-direction: column;
+  }
+  .sv-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  /* Table responsive */
+  .card > div[style*="overflow-x:auto"] {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    min-width: 500px;
+  }
+  th, td {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  
+  /* Info système */
+  .card > div[style*="padding:16px 18px;display:grid;grid-template-columns:repeat(2,1fr)"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+  
+  .ch {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ch .btn-outline {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Petit mobile */
+@media(max-width: 599px) {
+  .cnt {
+    padding: 12px;
+  }
+  
+  .top {
+    padding-left: 55px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+  .top-brand-title {
+    font-size: 14px;
+  }
+  .top-bell {
+    display: none;
+  }
+  .top-date {
+    display: none;
+  }
+  .top-divider:first-of-type {
+    display: none;
+  }
+  .top-user .top-av {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+  
+  .stats-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sc {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+  }
+  .sc-icon-wrap {
+    margin-bottom: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .sc-icon-wrap svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sc > div:last-child {
+    flex: 1;
+  }
+  .sc-lbl {
+    margin-bottom: 2px;
+  }
+  .sc-val {
+    font-size: 20px;
+  }
+  
+  .btn {
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+  .btn svg {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .badge {
+    font-size: 8px;
+    padding: 2px 6px;
+  }
+  
+  #tablesList {
+    gap: 4px;
+  }
+  #tablesList span {
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+}
+
+/* Très petit mobile */
+@media(max-width: 380px) {
+  .stats-row {
+    gap: 8px;
+  }
+  .sc {
+    padding: 10px;
+  }
+  .sc-icon-wrap {
+    width: 36px;
+    height: 36px;
+  }
+  .sc-icon-wrap svg {
+    width: 16px;
+    height: 16px;
+  }
+  .sc-val {
+    font-size: 18px;
+  }
+  
+  .sv-card {
+    padding: 12px;
+  }
+  .sv-title {
+    font-size: 11px;
+  }
+  .sv-desc {
+    font-size: 9px;
+  }
+  
+  table {
+    min-width: 400px;
+  }
+  th, td {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+}
+
+/* Support landscape sur mobile */
+@media(max-width: 899px) and (orientation: landscape) {
+  .sb {
+    width: 180px;
+  }
+  .top {
+    min-height: 55px;
+  }
+  .top-user-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stats-row .sc {
+    flex-direction: column;
+    text-align: center;
+  }
+  .stats-row .sc-icon-wrap {
+    margin-bottom: 8px;
+  }
+  
+  .sauvegarde-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .sv-actions {
+    flex-direction: row;
+  }
+  .sv-actions .btn {
+    width: auto;
+  }
+  
+  .card > div[style*="padding:16px 18px;display:grid;grid-template-columns:repeat(2,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  .ch {
+    flex-direction: row;
+    align-items: center;
+  }
+  .ch .btn-outline {
+    width: auto;
+  }
+}
+
+/* Desktop large */
+@media(min-width: 1400px) {
+  .cnt {
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .stats-row {
+    gap: 18px;
+  }
+  .sc {
+    padding: 20px;
+  }
+  .sc-val {
+    font-size: 28px;
+  }
+  .sauvegarde-grid {
+    gap: 18px;
+    padding: 18px 20px;
+  }
+}
+
+/* Améliorations tactiles pour mobile */
+@media(max-width: 599px) {
+  button,
+  .btn,
+  .sc,
+  .sv-card,
+  .sv-actions .btn {
+    min-height: 44px;
+  }
+  
+  select,
+  input {
+    font-size: 14px !important;
+  }
+  
+  .btn:active {
+    transform: scale(0.98);
+  }
+  
+  .sv-card {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Animation pour le sidebar */
+.sb {
+  transition: transform 0.25s ease;
+}
+
+/* Scrollbar personnalisée pour les tables */
+.card > div[style*="overflow-x:auto"]::-webkit-scrollbar {
+  height: 6px;
+}
+.card > div[style*="overflow-x:auto"]::-webkit-scrollbar-track {
+  background: var(--brd);
+  border-radius: 3px;
+}
+.card > div[style*="overflow-x:auto"]::-webkit-scrollbar-thumb {
+  background: var(--blue);
+  border-radius: 3px;
+}
+
+/* Toast responsive sur mobile */
+@media(max-width: 599px) {
+  .toast {
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+    text-align: center;
+  }
 }
 </style>
 </head>
@@ -306,7 +687,7 @@ tr:hover td{background:#fafbff}
 <div class="toast" id="toast"><svg id="toastIco" viewBox="0 0 24 24"></svg><span id="toastMsg"></span></div>
 
 <script>
-const API = 'http://localhost/gestion-absences/backend/api/index.php';
+const API = 'http://localhost:8888/gestion-absences/backend/api/index.php';
 function getToken(){ return localStorage.getItem('token') || sessionStorage.getItem('token') || ''; }
 
 let history = JSON.parse(localStorage.getItem('sauvegarde_history') || '[]');

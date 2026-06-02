@@ -4,6 +4,11 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
   <title>HEM — Connexion</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -248,8 +253,7 @@
 
     try {
       // ✅ CORRECTION 1 : URL correcte vers le backend PHP
-      const response = await fetch(
-'http://localhost/gestion-absences/backend/api/index.php/login',       {
+      const response = await fetch('http://localhost:8888/gestion-absences/backend/api/index.php/login',       {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })

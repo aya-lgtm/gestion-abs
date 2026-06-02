@@ -3,7 +3,7 @@
 # Remplace TOKEN par le token recu apres le login
 # ============================================================
 
-@baseUrl = http://localhost/gestion-absences/backend/api/index.php
+@baseUrl = http://localhost:8888/gestion-absences/backend/api/index.php
 @token = eyJ1c2VyX2lkIjo1LCJleHAiOjE3Nzg5MjUyMDksImlhdCI6MTc3ODgzODgwOX0=.e65830f7e7a4a1d0bafb73a0de4f5ff8d86d8d6ba5961172beb0f31b1b86c938
 
 # ============================================================

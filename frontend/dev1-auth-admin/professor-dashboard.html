@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Espace Professeur</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
@@ -303,19 +308,109 @@ tr.retard-row td{background:#fff8f0}
 .appel-toolbar-l{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .appel-count-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700}
 
-/* RESPONSIVE */
 @media(max-width:899px){
   .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
   .main{margin-left:0}.top{padding-left:60px}
   .stats-row{grid-template-columns:repeat(2,1fr)}
-  .greeting-r{display:none}
-  .cours-grid{grid-template-columns:1fr}
+  .top {
+        padding-left: 60px;
+        padding-right: 12px;  
+    }
 }
-@media(max-width:599px){
-  .stats-row{grid-template-columns:1fr 1fr}.cnt{padding:12px}
-  .form-row{grid-template-columns:1fr}
-  table th:nth-child(5),table td:nth-child(5){display:none}
+@media (max-width: 550px) {
+
+  .top {
+       height: auto;
+        min-height: 56px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+    .stats-row {
+        grid-template-columns: 1fr !important; 
+        gap: 12px;
+    }
+    .sc {
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .sc-ico {
+        margin-bottom: 0;
+    }
+
+        .top-user-info span {
+        display: none;
+    }
+    .top-date span {
+        display: none;
+    }
+    .top-date {
+        padding: 4px 8px;
+    }
+    .top-brand-sub {
+        display: none;
+    }
+    .top-brand-title {
+        font-size: 15px;
+        max-width: 45vw;      
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+        .top-r {
+        align-items: center;
+        gap: 8px;
+    }
+        .top-bell {
+        position: relative;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+        .top-bell svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+    }
+
+    
+    .top-user-info {
+        display: none;  
+    }
+    
+    .top-caret {
+        display: none;
+    }
+    
+    .top-divider {
+        display: none;
+    }
 }
+
+@media (max-width: 640px) {
+    #appelTbody td:last-child,
+    #appelTbody th:last-child {
+        display: none;
+    }
+
+        .btn-outline {
+        padding: 10px 14px !important;
+        min-height: 44px;
+    }
+    .cb-absent {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+#appelCard > div:first-of-type {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 </style>
 </head>
 <body>

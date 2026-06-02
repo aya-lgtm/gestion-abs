@@ -1,4 +1,4 @@
-const API = 'http://localhost/gestion-absences/backend/api/index.php';
+const API = 'http://localhost:8888/gestion-absences/backend/api/index.php';
 
 function getToken() {
     return localStorage.getItem('token') || sessionStorage.getItem('token') || '';

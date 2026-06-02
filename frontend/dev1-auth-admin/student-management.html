@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Gestion des Étudiants</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -229,21 +234,266 @@ tr:hover td{background:#fafbff}
 .toast.error{background:#3a1a1a}
 .toast.error svg{stroke:var(--red)}
 
-/* RESPONSIVE */
-@media(max-width:899px){
-  .hbg{display:flex}
-  .sb{transform:translateX(-100%)}
-  .sb.open{transform:translateX(0)}
-  .main{margin-left:0}
-  .top{padding-left:60px}
-  .strip{grid-template-columns:repeat(2,1fr)}
-  table th:nth-child(4),table td:nth-child(4),
-  table th:nth-child(5),table td:nth-child(5){display:none}
+/* RESPONSIVE */@media(max-width: 1100px) {
+  .strip { gap: 10px; }
+  .page-hd { flex-direction: column; align-items: flex-start; }
+  .page-hd-r { width: 100%; justify-content: flex-start; }
 }
-@media(max-width:599px){
-  .strip{grid-template-columns:repeat(2,1fr)}
-  .cnt{padding:12px}
-  .form-grid{grid-template-columns:1fr}
+
+/* Mobile paysage & tablettes */
+@media(max-width: 899px) {
+  .hbg { display: flex; }
+  .sb { transform: translateX(-100%); }
+  .sb.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  
+  .top { 
+    padding-left: 60px; 
+    padding-right: 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--th);
+  }
+  .top-brand-sub { display: none; }
+  .top-search { max-width: 200px; }
+  .top-user-info { display: none; }
+  .top-date span { display: none; }
+  .top-date svg:first-child { margin: 0; }
+  
+  .cnt { padding: 16px; }
+  
+  .strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .strip-card { padding: 12px; }
+  .strip-ico { width: 36px; height: 36px; }
+  .strip-ico svg { width: 16px; height: 16px; }
+  .strip-val { font-size: 20px; }
+  .strip-lbl { font-size: 9.5px; }
+  
+  .filters { 
+    flex-direction: column; 
+    align-items: stretch;
+    gap: 10px;
+  }
+  .filter-search { width: 100%; }
+  .filter-grp { width: 100%; display: flex; }
+  .filter-grp label { min-width: 70px; }
+  .filter-sel { flex: 1; }
+  
+  .ch { flex-wrap: wrap; gap: 8px; }
+  .ch-r { margin-left: auto; }
+  
+  /* Table responsive */
+  #tableView > div {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { min-width: 650px; font-size: 11px; }
+  th, td { padding: 10px 12px; }
+  
+  /* Masquer colonnes sur tablette */
+  table th:nth-child(4),
+  table td:nth-child(4) {
+    display: none;
+  }
+  
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+}
+
+/* Petit mobile */
+@media(max-width: 599px) {
+  .cnt { padding: 12px; }
+  
+  .page-hd-l h1 { font-size: 20px; }
+  .page-hd-l p { font-size: 10px; }
+  
+  .strip { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .strip-card { padding: 10px 12px; }
+  .strip-ico { width: 32px; height: 32px; }
+  .strip-ico svg { width: 14px; height: 14px; }
+  .strip-val { font-size: 18px; }
+  
+  .top { padding-left: 55px; padding-right: 8px; gap: 8px; }
+  .top-brand-title { font-size: 14px; }
+  .top-search { display: none; }
+  .top-bell { display: none; }
+  .top-date { display: none; }
+  .top-divider:first-of-type { display: none; }
+  .top-user .top-av { width: 32px; height: 32px; font-size: 12px; }
+  
+  .btn { padding: 7px 12px; font-size: 11px; }
+  .btn svg { width: 12px; height: 12px; }
+  
+  .badge { font-size: 9px; padding: 2px 8px; }
+  
+  .act-btns { gap: 4px; }
+  .act-btn { width: 28px; height: 28px; }
+  .act-btn svg { width: 11px; height: 11px; }
+  
+  .pag { flex-direction: column; gap: 10px; align-items: center; }
+  
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+  .stu-card { padding: 12px; }
+  .stu-card-av { width: 48px; height: 48px; font-size: 16px; }
+  .stu-card-name { font-size: 11px; }
+  
+  /* Modal responsive */
+  .modal { width: 95%; margin: 10px; max-height: 85vh; }
+  .modal-hd { padding: 14px 18px; }
+  .modal-hd h2 { font-size: 14px; }
+  .modal-body { padding: 14px 18px; }
+  .modal-footer { padding: 12px 18px; flex-wrap: wrap; }
+  
+  .form-grid { grid-template-columns: 1fr; gap: 12px; }
+  
+  .import-zone { padding: 20px; }
+  .import-zone svg { width: 28px; height: 28px; }
+}
+
+/* Très petit mobile */
+@media(max-width: 380px) {
+  .strip { grid-template-columns: 1fr; }
+  .strip-card { flex-direction: row; align-items: center; gap: 12px; }
+  .strip-ico { margin-bottom: 0; }
+  
+  .act-btns { flex-wrap: wrap; justify-content: center; }
+  
+  .grid-view {
+    grid-template-columns: 1fr;
+  }
+  
+  /* Masquer plus de colonnes dans le tableau */
+  table th:nth-child(5),
+  table td:nth-child(5),
+  table th:nth-child(6),
+  table td:nth-child(6) {
+    display: none;
+  }
+  
+  .view-btn { padding: 4px 7px; }
+  .view-btn svg { width: 11px; height: 11px; }
+}
+
+/* Support landscape sur mobile */
+@media(max-width: 899px) and (orientation: landscape) {
+  .sb { width: 180px; }
+  .top { min-height: 55px; }
+  .top-user-info { display: flex; flex-direction: column; }
+  .top-search { display: block; max-width: 180px; }
+  
+  .strip { grid-template-columns: repeat(4, 1fr); }
+  
+  .filters { flex-direction: row; flex-wrap: wrap; }
+  .filter-search { flex: 2; }
+  .filter-grp { flex: 1; min-width: 140px; }
+  
+  /* Réafficher certaines colonnes en landscape */
+  table { min-width: auto; }
+  table th:nth-child(4),
+  table td:nth-child(4) {
+    display: table-cell;
+  }
+  
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+
+/* Desktop large */
+@media(min-width: 1400px) {
+  .cnt { max-width: 1400px; margin: 0 auto; width: 100%; }
+  .strip { gap: 16px; }
+  .strip-card { padding: 16px 20px; }
+  .strip-val { font-size: 26px; }
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Améliorations tactiles pour mobile */
+@media(max-width: 599px) {
+  .btn,
+  .filter-sel,
+  .filter-search input,
+  .pag-btn,
+  .act-btn,
+  .view-btn,
+  .role-tab {
+    min-height: 36px;
+  }
+  
+  .filter-sel,
+  .filter-search input {
+    font-size: 14px; /* Évite zoom auto sur iOS */
+  }
+  
+  .modal-close {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .stu-cell {
+    flex-wrap: wrap;
+  }
+  
+  .stu-av {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+  }
+}
+
+/* Animation fluide pour le sidebar */
+.sb {
+  transition: transform 0.25s ease;
+}
+
+/* Scrollbar personnalisée pour les tables */
+#tableView > div::-webkit-scrollbar {
+  height: 6px;
+}
+
+#tableView > div::-webkit-scrollbar-track {
+  background: var(--brd);
+  border-radius: 3px;
+}
+
+#tableView > div::-webkit-scrollbar-thumb {
+  background: var(--blue);
+  border-radius: 3px;
+}
+
+/* Amélioration de l'import zone sur mobile */
+@media(max-width: 599px) {
+  .import-zone p {
+    font-size: 11px;
+  }
+  .import-zone p:last-child {
+    font-size: 9px;
+  }
+}
+
+/* Correction pour le conteneur de la grille */
+.grid-view {
+  transition: all 0.2s ease;
+}
+
+/* Amélioration des cartes étudiant au toucher */
+@media(max-width: 899px) {
+  .stu-card {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stu-card:active {
+    transform: scale(0.98);
+  }
 }
 </style>
 </head>
@@ -698,7 +948,7 @@ tr:hover td{background:#fafbff}
 
 <script>
 /* ── CONFIG ── */
-const API = 'http://localhost/gestion-absences/backend/api/index.php?route=';
+const API = 'http://localhost:8888/gestion-absences/backend/api/index.php?route=';
 const PER_PAGE = 15;
 
 let allStudents = [];

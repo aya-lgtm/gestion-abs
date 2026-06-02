@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Espace Assistante</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
@@ -201,16 +206,735 @@ tr:hover td{background:#fafbff}
 .pagi-btn:disabled{opacity:.4;cursor:not-allowed}
 .abs-tab{padding:12px 20px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;display:flex;align-items:center;gap:7px}
 .abs-tab.active{color:var(--assist);border-bottom-color:var(--assist)}
-@media(max-width:899px){
-  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
-  .main{margin-left:0}.top{padding-left:60px}
-  .stats-row{grid-template-columns:repeat(2,1fr)}
-  .greeting-r{display:none}
+
+/* RESPONSIVE */
+
+
+/* Tablette et desktop medium */
+@media(max-width: 1100px) {
+  .greeting-r {
+    gap: 8px;
+  }
+  .greeting-stat {
+    padding: 8px 12px;
+  }
+  .greeting-stat-val {
+    font-size: 18px;
+  }
+  .stats-row {
+    gap: 12px;
+  }
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] {
+    gap: 12px;
+  }
 }
-@media(max-width:599px){
-  .stats-row{grid-template-columns:1fr 1fr}.cnt{padding:12px}
-  .form-row{grid-template-columns:1fr}
-  table th:nth-child(n+5),table td:nth-child(n+5){display:none}
+
+/* Mobile paysage & tablettes */
+@media(max-width: 899px) {
+  .hbg {
+    display: flex;
+  }
+  .sb {
+    transform: translateX(-100%);
+  }
+  .sb.open {
+    transform: translateX(0);
+  }
+  .main {
+    margin-left: 0;
+  }
+  
+  .top {
+    padding-left: 60px;
+    padding-right: 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--th);
+  }
+  .top-title-area {
+    flex: 1;
+  }
+  .top-brand-sub {
+    display: none;
+  }
+  .top-search {
+    display: none;
+  }
+  .top-user-info {
+    display: none;
+  }
+  .top-date span {
+    display: none;
+  }
+  .top-date svg:first-child {
+    margin: 0;
+  }
+  
+  .cnt {
+    padding: 16px;
+  }
+  
+  .greeting-bar {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+  .greeting-bar::before,
+  .greeting-bar::after {
+    display: none;
+  }
+  .greeting-l h1 {
+    font-size: 18px;
+  }
+  .greeting-l p {
+    font-size: 11px;
+  }
+  .greeting-r {
+    margin-top: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .greeting-stat {
+    min-width: 80px;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sc {
+    padding: 14px;
+  }
+  .sc-ico {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 10px;
+  }
+  .sc-ico svg {
+    width: 18px;
+    height: 18px;
+  }
+  .sc-val {
+    font-size: 24px;
+  }
+  
+  /* Dashboard layout */
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] {
+    grid-template-columns: 1fr !important;
+    display: flex;
+    flex-direction: column;
+  }
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] > div:last-child {
+    width: 100%;
+  }
+  
+  .appel-row {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 12px;
+  }
+  .appel-row > div:last-child {
+    align-self: flex-end;
+  }
+  
+  .act-item {
+    flex-wrap: wrap;
+  }
+  
+  /* Stats page - 5 cols to 2 cols */
+  #pageAbsences > div[style*="grid-template-columns: repeat(5,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  /* Seuils */
+  #pageAbsences > div[style*="grid-template-columns: repeat(5,1fr)"]:nth-of-type(2) {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  /* Tabs */
+  .abs-tab {
+    padding: 8px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  
+  /* Filters */
+  #pageAbsences .card > div[style*="padding:14px 18px;display:flex"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #pageAbsences .card > div[style*="padding:14px 18px;display:flex"] > div,
+  #pageAbsences .card > div[style*="padding:14px 18px;display:flex"] > select,
+  #pageAbsences .card > div[style*="padding:14px 18px;display:flex"] > input {
+    width: 100%;
+  }
+  
+  /* Tabs container */
+  .card > div:first-child {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card > div:first-child .abs-tab {
+    white-space: nowrap;
+  }
+  
+  /* Tables */
+  #absPanelMain,
+  #absPanelAlerts,
+  #etuTableView {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    min-width: 650px;
+  }
+  th, td {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  
+  /* Import page */
+  #pageImport > div[style*="grid-template-columns: 1fr 340px"] {
+    grid-template-columns: 1fr !important;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  /* Stats grid */
+  #pageStats > div[style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+}
+/* Petit mobile */
+@media(max-width: 599px) {
+  .cnt {
+    padding: 12px;
+  }
+  
+  /* ... autres styles existants ... */
+
+  /* --- CORRECTION : ACTIONS RAPIDES ET TOP ABSENTS EN COLONNE --- */
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] > div:first-child {
+    order: 1;
+  }
+
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] > div:last-child {
+    order: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Les deux cartes dans la colonne de droite */
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] > div:last-child .card {
+    width: 100%;
+  }
+
+  /* Boutons des actions rapides bien alignés */
+  .card .btn {
+    justify-content: center;
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Top absents - prend toute la largeur */
+  #topAbsents {
+    width: 100%;
+  }
+  
+  #topAbsents > div {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media(max-width: 480px) {
+  .card .btn {
+    font-size: 11px;
+    padding: 10px 12px;
+  }
+  
+  .card .btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  
+  /* Afficher le texte des boutons sur mobile */
+  .card .btn span {
+    display: inline;
+  }
+}
+
+/* Très petit mobile */
+@media(max-width: 380px) {
+  .stats-row {
+    gap: 8px;
+  }
+  .sc {
+    padding: 10px;
+  }
+  .sc-ico {
+    width: 36px;
+    height: 36px;
+  }
+  .sc-val {
+    font-size: 20px;
+  }
+  
+  .greeting-stat {
+    min-width: 70px;
+    padding: 4px 8px;
+  }
+  .greeting-stat-val {
+    font-size: 14px;
+  }
+  
+  .abs-tab {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+  
+  .pagi-btn {
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+}
+
+/* Support landscape sur mobile */
+@media(max-width: 899px) and (orientation: landscape) {
+  .sb {
+    width: 180px;
+  }
+  .top {
+    min-height: 55px;
+  }
+  .top-user-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .top-search {
+    display: block;
+    max-width: 180px;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stats-row .sc {
+    flex-direction: column;
+    text-align: center;
+  }
+  .stats-row .sc-ico {
+    margin-bottom: 10px;
+  }
+  
+  .greeting-bar {
+    flex-direction: row;
+    text-align: left;
+    justify-content: space-between;
+  }
+  .greeting-r {
+    margin-top: 0;
+  }
+  
+  .appel-row {
+    flex-direction: row;
+    align-items: center !important;
+  }
+  .appel-row > div:last-child {
+    align-self: auto;
+  }
+  
+  .alrt-item,
+  .justif-item {
+    flex-direction: row;
+    align-items: center !important;
+  }
+  
+  /* Seuils landscape */
+  #pageAbsences > div[style*="grid-template-columns: repeat(5,1fr)"]:nth-of-type(2) {
+    grid-template-columns: repeat(5, 1fr) !important;
+  }
+}
+
+/* Desktop large */
+@media(min-width: 1400px) {
+  .cnt {
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .stats-row {
+    gap: 18px;
+  }
+  .sc {
+    padding: 20px;
+  }
+  .sc-val {
+    font-size: 32px;
+  }
+}
+
+/* Améliorations tactiles pour mobile */
+@media(max-width: 599px) {
+  button,
+  .btn,
+  .tab,
+  .abs-tab,
+  .pagi-btn,
+  .act-item,
+  .appel-row,
+  .alrt-item,
+  .justif-item,
+  .stu-card,
+  .sc {
+    min-height: 40px;
+  }
+  
+  input,
+  select,
+  textarea,
+  .btn,
+  button {
+    font-size: 14px !important;
+  }
+  
+  .modal-close {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .drop-zone {
+    cursor: pointer;
+  }
+}
+
+/* Scrollbar personnalisée pour les tables */
+#absPanelMain::-webkit-scrollbar,
+#absPanelAlerts::-webkit-scrollbar,
+#etuTableView::-webkit-scrollbar,
+#previewCard > div::-webkit-scrollbar {
+  height: 6px;
+}
+
+#absPanelMain::-webkit-scrollbar-track,
+#absPanelAlerts::-webkit-scrollbar-track,
+#etuTableView::-webkit-scrollbar-track,
+#previewCard > div::-webkit-scrollbar-track {
+  background: var(--brd);
+  border-radius: 3px;
+}
+
+#absPanelMain::-webkit-scrollbar-thumb,
+#absPanelAlerts::-webkit-scrollbar-thumb,
+#etuTableView::-webkit-scrollbar-thumb,
+#previewCard > div::-webkit-scrollbar-thumb {
+  background: var(--assist);
+  border-radius: 3px;
+}
+
+/* Animation pour le dropdown */
+.sb {
+  transition: transform 0.25s ease;
+}
+
+/* Badge animations */
+.live-dot {
+  animation: pulse-dot 1.5s infinite;
+}
+
+/* Carte stats au clic */
+.sc {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.sc:active {
+  transform: scale(0.98);
+}
+
+/* Graphique responsive */
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+/* Correction pour la colonne de droite sur mobile */
+@media(max-width: 899px) {
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] > div:last-child {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Correction pour les cartes de la colonne de droite */
+.card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.card .ch {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Actions rapides - responsive */
+.card .btn {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card .btn svg {
+  flex-shrink: 0;
+}
+
+/* Top absents - responsive */
+#topAbsents {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px;
+}
+
+#topAbsents > div {
+  min-width: 200px;
+  width: 100%;
+}
+
+#topAbsents .stu-av {
+  flex-shrink: 0;
+}
+
+/* Pour les très petits écrans */
+@media(max-width: 480px) {
+  .card .ch {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .card .ch .vl {
+    margin-top: 4px;
+  }
+  
+  .card .btn {
+    font-size: 11px;
+    padding: 8px 12px;
+    white-space: normal;
+    word-break: keep-all;
+  }
+  
+  #topAbsents > div {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  #topAbsents > div > div:first-child {
+    flex: 0 0 auto;
+  }
+  
+  #topAbsents > div > div:last-child {
+    min-width: 40px;
+    text-align: right;
+  }
+}
+/* ═══════════════════════════════
+   CORRECTIFS OVERFLOW MOBILE
+═══════════════════════════════ */
+
+/* Empêche tout débordement horizontal global */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Toutes les tables dans un wrapper scrollable */
+.table-wrapper,
+#absPanelMain,
+#absPanelAlerts,
+#etuTableView {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+table {
+  min-width: 600px;
+}
+
+/* Sur mobile, les grilles hardcodées passent en colonne */
+@media (max-width: 899px) {
+
+  /* Grille principale dashboard (1fr 320px) → colonne */
+  .cnt > div[style*="grid-template-columns:1fr 320px"],
+  .cnt > div[style*="grid-template-columns: 1fr 320px"] {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+
+  /* Grilles d'import (1fr 340px) */
+  #pageImport > div[style*="grid-template-columns:1fr 340px"],
+  #pageImport > div[style*="grid-template-columns: 1fr 340px"] {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* Stats 5 colonnes → 2 colonnes */
+  div[style*="grid-template-columns:repeat(5,1fr)"],
+  div[style*="grid-template-columns: repeat(5,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Stats 4 colonnes → 2 colonnes */
+  div[style*="grid-template-columns:repeat(4,1fr)"],
+  div[style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Stats charts côte à côte → colonne */
+  div[style*="grid-template-columns:1fr 1fr"],
+  div[style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* form-row → colonne */
+  .form-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Largeur max des cartes */
+  .card, .sc {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* Empêche les enfants de sortir du flux */
+  .cnt * {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Seuils (grid inline style) */
+  #pageAbsences > div:nth-of-type(2) {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Stats page charts grid */
+  #pageStats > div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Contenu des cards sans overflow caché */
+  .ch {
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  /* Appel rows empilés */
+  .appel-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+  .appel-row > div:last-child {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* Filtres absences en colonne */
+  #pageAbsences .card > div[style*="display:flex"] {
+    flex-wrap: wrap;
+  }
+  #pageAbsences select,
+  #pageAbsences input[type="date"],
+  #pageAbsences input[type="text"] {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* Très petit mobile */
+@media (max-width: 480px) {
+  .cnt {
+    padding: 10px !important;
+    gap: 12px !important;
+  }
+
+  .greeting-bar {
+    padding: 16px !important;
+  }
+
+  .greeting-l h1 {
+    font-size: 16px !important;
+  }
+
+  .greeting-r {
+    gap: 6px !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .greeting-stat {
+    min-width: 70px !important;
+    padding: 8px !important;
+  }
+
+  .greeting-stat-val {
+    font-size: 16px !important;
+  }
+
+  /* Seuils en 1 colonne sur très petit écran */
+  div[style*="grid-template-columns:repeat(5,1fr)"],
+  div[style*="grid-template-columns: repeat(5,1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Stats cards en 1 colonne */
+  .stats-row {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* Tabs scrollables */
+  .card > div:first-child {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .card > div:first-child::-webkit-scrollbar {
+    display: none;
+  }
+  .abs-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
 }
 </style>
 </head>
@@ -470,7 +1194,7 @@ tr:hover td{background:#fafbff}
           </button>
         </div>
       </div>
-      <div id="etuTableView" style="overflow-x:auto">
+      <div id="etuTableView" class="table-wrapper">
         <table>
           <thead><tr><th>Étudiant</th><th>Code apogée</th><th>Filière</th><th>Campus</th><th>Statut</th><th>Absences</th><th>Actions</th></tr></thead>
           <tbody id="etuTbody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody>
@@ -538,13 +1262,13 @@ tr:hover td{background:#fafbff}
       </div>
 
       <!-- Tables -->
-      <div id="absPanelMain" style="overflow-x:auto">
+      <div id="absPanelMain" class="table-wrapper">
         <table>
           <thead><tr><th>Étudiant</th><th>Matière</th><th>Date</th><th>Type</th><th>Retard</th><th>Total abs.</th><th>Statut</th><th>Actions</th></tr></thead>
           <tbody id="absTbody"><tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody>
         </table>
       </div>
-      <div id="absPanelAlerts" style="display:none;overflow-x:auto">
+      <div id="absPanelAlerts" class="table-wrapper">
         <table>
           <thead><tr><th>Étudiant</th><th>Filière</th><th>Total absences</th><th>Seuil</th><th>Conséquence</th><th>Actions</th></tr></thead>
           <tbody id="absTbodyAlerts"><tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Chargement...</td></tr></tbody>

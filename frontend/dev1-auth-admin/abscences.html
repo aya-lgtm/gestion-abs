@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Gestion des Absences</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#your-color">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
@@ -229,14 +234,270 @@ tr:hover td{background:#fafbff}
 .toast.success{background:#1a3a2a}.toast.success svg{stroke:var(--green)}
 .toast.error{background:#3a1a1a}.toast.error svg{stroke:var(--red)}
 
-@media(max-width:1100px){.strip{grid-template-columns:repeat(3,1fr)}.seuil-strip{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:899px){
-  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
-  .main{margin-left:0}.top{padding-left:60px}
-  .strip{grid-template-columns:repeat(2,1fr)}.seuil-strip{grid-template-columns:repeat(2,1fr)}
-  table th:nth-child(4),table td:nth-child(4),table th:nth-child(5),table td:nth-child(5){display:none}
+@media(max-width: 1100px) {
+  .strip { grid-template-columns: repeat(3, 1fr); }
+  .seuil-strip { grid-template-columns: repeat(3, 1fr); }
+  .page-hd { flex-direction: column; align-items: flex-start; }
+  .page-hd-r { width: 100%; justify-content: flex-start; }
 }
-@media(max-width:599px){.strip{grid-template-columns:1fr 1fr}.cnt{padding:12px}}
+
+@media(max-width: 899px) {
+  .hbg { display: flex; }
+  .sb { transform: translateX(-100%); }
+  .sb.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  
+  .top { 
+    padding-left: 60px; 
+    padding-right: 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--th);
+  }
+  .top-brand-sub { display: none; }
+  .top-search { max-width: 200px; }
+  .top-user-info { display: none; }
+  .top-date span { display: none; }
+  
+  .cnt { padding: 16px; }
+  
+  .strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .seuil-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab { white-space: nowrap; padding: 10px 14px; }
+  
+  .filters { 
+    flex-direction: column; 
+    align-items: stretch;
+    gap: 10px;
+  }
+  .filter-search { width: 100%; }
+  .filter-grp { width: 100%; }
+  .filter-sel { flex: 1; }
+  .filter-grp label { min-width: 60px; }
+  
+  /* Table responsive sur mobile */
+  .table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;}
+}
+@media(max-width: 899px) {
+    /* Le conteneur du tableau doit être scrollable horizontalement */
+  #panelAll, #panelAlerts {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+  
+  /* La table prend la largeur minimale nécessaire */
+  #panelAll table, #panelAlerts table {
+    min-width: 650px;
+    width: 100%;
+  }
+
+  /* Ajustement des colonnes pour mieux s'adapter */
+  #panelAll th, #panelAll td,
+  #panelAlerts th, #panelAlerts td {
+    white-space: nowrap;
+  }
+  
+  /* Colonnes prioritaires : les plus importantes gardent leur taille */
+  #panelAll td:first-child,
+  #panelAll th:first-child {
+    position: sticky;
+    left: 0;
+    background: #FAFBFF;
+    z-index: 1;
+  }
+  
+  #panelAll tr:hover td:first-child {
+    background: #fafbff;
+  }
+
+  .hbg { display: flex; }
+  .sb { transform: translateX(-100%); }
+  .sb.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  
+  .top { 
+    padding-left: 60px; 
+    padding-right: 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--th);
+  }
+  .top-brand-sub { display: none; }
+  .top-search { max-width: 200px; }
+  .top-user-info { display: none; }
+  .top-date span { display: none; }
+  
+  .cnt { padding: 16px; }
+  
+  .strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .seuil-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  
+  .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab { white-space: nowrap; padding: 10px 14px; }
+  
+  .filters { 
+    flex-direction: column; 
+    align-items: stretch;
+    gap: 10px;
+  }
+  .filter-search { width: 100%; }
+  .filter-grp { width: 100%; }
+  .filter-sel { flex: 1; }
+  .filter-grp label { min-width: 60px; }
+  
+  /* Table responsive sur mobile */
+  .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 700px; font-size: 11px; }
+  th, td { padding: 8px 10px; }
+}
+
+@media(max-width: 599px) {
+  .cnt { padding: 12px; }
+  #panelAll table {
+    min-width: 550px;
+    font-size: 10px;
+  }
+  
+  #panelAll th, #panelAll td {
+    padding: 8px 8px;
+  }
+  
+  /* Réduire la largeur de certaines colonnes sur mobile */
+  #panelAll th:nth-child(4),
+  #panelAll td:nth-child(4) {
+    max-width: 70px;
+  }
+  
+  #panelAll th:nth-child(5),
+  #panelAll td:nth-child(5) {
+    max-width: 80px;
+  }
+  
+  .act-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+  
+  .act-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .page-hd-l h1 { font-size: 20px; }
+  .page-hd-l p { font-size: 10px; }
+  
+  .strip { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .strip-card { padding: 10px 12px; }
+  .strip-ico { width: 36px; height: 36px; }
+  .strip-ico svg { width: 16px; height: 16px; }
+  .strip-val { font-size: 18px; }
+  .strip-lbl { font-size: 9px; }
+  
+  .seuil-strip { grid-template-columns: 1fr; gap: 8px; }
+  .seuil-card { padding: 10px 12px; }
+  .seuil-card-val { font-size: 18px; }
+  
+  .top { padding-left: 55px; padding-right: 8px; gap: 8px; }
+  .top-brand-title { font-size: 14px; }
+  .top-search { display: none; }
+  .top-bell { display: none; }
+  .top-date { padding: 3px 6px; }
+  .top-date svg:first-child { margin: 0; }
+  .top-divider:first-of-type { display: none; }
+  .top-user .top-av { width: 32px; height: 32px; font-size: 12px; }
+  
+  .tab { padding: 8px 12px; font-size: 11px; }
+  .tab-count { font-size: 9px; padding: 0px 5px; }
+  
+  .badge { font-size: 9px; padding: 2px 8px; }
+  
+  .act-btns { gap: 4px; }
+  .act-btn { width: 26px; height: 26px; }
+  
+  .pag { flex-direction: column; gap: 10px; align-items: center; }
+  .pag-info { margin-bottom: 6px; }
+  
+  /* Modal responsive */
+  .modal { width: 95%; margin: 10px; max-height: 85vh; }
+  .modal-hd { padding: 14px 18px; }
+  .modal-hd h2 { font-size: 14px; }
+  .modal-body { padding: 14px 18px; }
+  .modal-footer { padding: 12px 18px; flex-wrap: wrap; }
+  
+  .detail-grid { grid-template-columns: 1fr; gap: 8px; }
+  
+  .prof-detail-header { flex-direction: column; text-align: center; padding: 18px; }
+  .prof-detail-av { width: 48px; height: 48px; font-size: 18px; }
+}
+
+/* Très petit mobile */
+@media(max-width: 380px) {
+  .strip { grid-template-columns: 1fr; }
+  .strip-card { flex-direction: row; align-items: center; gap: 12px; }
+  .strip-ico { margin-bottom: 0; }
+  
+  .btn { padding: 7px 12px; font-size: 11px; }
+  .btn svg { width: 12px; height: 12px; }
+  
+  .top-user-info { display: none; }
+  .top-date { display: none; }
+}
+
+/* Support landscape sur mobile */
+@media(max-width: 899px) and (orientation: landscape) {
+  .sb { width: 180px; }
+  .top { min-height: 55px; }
+  .top-user-info { display: flex; flex-direction: column; }
+  .top-search { display: block; max-width: 180px; }
+  
+  .strip { grid-template-columns: repeat(3, 1fr); }
+  .seuil-strip { grid-template-columns: repeat(3, 1fr); }
+  
+  .filters { flex-direction: row; flex-wrap: wrap; }
+  .filter-search { flex: 2; }
+  .filter-grp { flex: 1; min-width: 120px; }
+}
+
+/* Desktop large */
+@media(min-width: 1400px) {
+  .cnt { max-width: 1400px; margin: 0 auto; width: 100%; }
+  .strip { gap: 16px; }
+  .strip-card { padding: 16px 20px; }
+  .strip-val { font-size: 26px; }
+  .seuil-strip { gap: 14px; }
+}
+
+/* Améliorations générales pour le confort tactile sur mobile */
+@media(max-width: 599px) {
+  .act-btn, 
+  .pag-btn,
+  .tab,
+  .btn,
+  .filter-sel,
+  .filter-search input {
+    min-height: 36px;
+  }
+  
+    .act-btns {
+    gap: 4px;
+  }
+
+  .filter-sel,
+  .filter-search input {
+    font-size: 14px; /* Évite zoom auto sur iOS */
+  }
+  
+  .modal-close {
+    width: 36px;
+    height: 36px;
+  }
+}
 </style>
 </head>
 <body>
@@ -522,7 +783,7 @@ tr:hover td{background:#fafbff}
 <div class="toast" id="toast"><svg id="toastIco" viewBox="0 0 24 24"></svg><span id="toastMsg"></span></div>
 
 <script>
-const API = 'http://localhost/gestion-absences/backend/api/index.php?route=';
+const API = 'http://localhost:8888/gestion-absences/backend/api/index.php?route=';
 const PER_PAGE = 20;
 
 let allAbsences  = [];

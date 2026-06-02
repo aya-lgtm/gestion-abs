@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Statistiques</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
@@ -136,11 +141,575 @@ tr:hover td{background:#fafbff}
 .prog-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#4361EE,#9B5DE5)}
 .prog-details{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
 .empty-state{text-align:center;padding:32px 16px;color:var(--muted);font-size:12px}
-@media(max-width:899px){
-  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
-  .main{margin-left:0}.top{padding-left:60px}
-  .stats-row{grid-template-columns:repeat(2,1fr)}
-  .body{grid-template-columns:1fr;display:flex;flex-direction:column}
+
+/* Tablette et desktop medium */
+@media(max-width: 1100px) {
+  .body {
+    gap: 12px;
+  }
+  .stats-row {
+    gap: 12px;
+  }
+}
+
+/* Mobile paysage & tablettes */
+@media(max-width: 899px) {
+  .hbg {
+    display: flex;
+  }
+  .sb {
+    transform: translateX(-100%);
+  }
+  .sb.open {
+    transform: translateX(0);
+  }
+  .main {
+    margin-left: 0;
+  }
+  #tab-absences > div:first-child + div {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  
+  table {
+    min-width: 550px;
+    width: max-content;
+  }
+  .top {
+    padding-left: 60px;
+    padding-right: 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--th);
+  }
+  .top-brand-sub {
+    display: none;
+  }
+  .top-user-info {
+    display: none;
+  }
+  .top-date span {
+    display: none;
+  }
+  .top-date svg:first-child {
+    margin: 0;
+  }
+  
+  .cnt {
+    padding: 16px;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .sc {
+    padding: 14px;
+  }
+  .sc-icon-wrap {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+  }
+  .sc-icon-wrap svg {
+    width: 18px;
+    height: 18px;
+  }
+  .sc-val {
+    font-size: 22px;
+  }
+  .sc-lbl {
+    font-size: 10px;
+  }
+  
+  .body {
+    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+  }
+  .body-r {
+    width: 100%;
+  }
+  
+  .tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 16px 0;
+    gap: 2px;
+  }
+  .tab {
+    white-space: nowrap;
+    padding: 6px 12px;
+    font-size: 10px;
+  }
+  
+  /* Table responsive */
+  #tab-absences > div:first-child + div {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    min-width: 500px;
+  }
+  th, td {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+  
+  /* States summary responsive */
+  #statesSummary {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
+  }
+  
+  .search-bar {
+    flex-direction: column;
+  }
+  .search-bar input {
+    width: 100%;
+  }
+  .search-bar button {
+    width: 100%;
+  }
+  
+  /* Charts responsive */
+  .card > div[style*="height:240px"],
+  .card > div[style*="height:200px"] {
+    height: auto !important;
+    min-height: 200px;
+  }
+  
+  /* Alerts responsive */
+  .alrt-item {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .alrt-time {
+    align-self: flex-end;
+  }
+}
+
+/* Petit mobile */
+@media(max-width: 599px) {
+  .cnt {
+    padding: 12px;
+  }
+  
+  .stats-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sc {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+  }
+  .sc-icon-wrap {
+    margin-bottom: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .sc-icon-wrap svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sc > div:last-child {
+    flex: 1;
+  }
+  .sc-lbl {
+    margin-bottom: 2px;
+  }
+  
+  .top {
+    padding-left: 55px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+  .top-brand-title {
+    font-size: 14px;
+  }
+  .top-brand-sub {
+    display: none;
+  }
+  .top-bell {
+    display: none;
+  }
+  .top-date {
+    display: none;
+  }
+  .top-divider:first-of-type {
+    display: none;
+  }
+  .top-user .top-av {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+  
+  .ch {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .tab {
+    padding: 5px 10px;
+    font-size: 9px;
+  }
+  
+  #statesSummary {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .student-card {
+    padding: 12px;
+  }
+  .student-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .student-card-header .student-name {
+    font-size: 12px;
+  }
+  .student-card-header .badge {
+    align-self: flex-start;
+  }
+  .student-card > div:last-child {
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .prog-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .prog-details {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  #etatsLegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  
+  /* Filter section */
+  #tab-absences > div:first-child {
+    flex-direction: column;
+  }
+  #tab-absences input[type="date"],
+  #tab-absences button {
+    width: 100%;
+  }
+  
+  .search-bar input,
+  .search-bar button {
+    font-size: 14px;
+  }
+}
+
+/* Très petit mobile */
+@media(max-width: 380px) {
+  .stats-row {
+    gap: 8px;
+  }
+  .sc {
+    padding: 10px;
+  }
+  .sc-icon-wrap {
+    width: 36px;
+    height: 36px;
+  }
+  .sc-val {
+    font-size: 20px;
+  }
+  
+  .tabs {
+    gap: 2px;
+  }
+  .tab {
+    padding: 4px 8px;
+    font-size: 8px;
+  }
+  
+  .badge {
+    font-size: 8px;
+    padding: 2px 6px;
+  }
+}
+
+/* Support landscape sur mobile */
+@media(max-width: 899px) and (orientation: landscape) {
+  #statesSummary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sb {
+    width: 180px;
+  }
+  .top {
+    min-height: 55px;
+  }
+  .top-user-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stats-row .sc {
+    flex-direction: column;
+    text-align: center;
+  }
+  .stats-row .sc-icon-wrap {
+    margin-bottom: 8px;
+  }
+  
+  .body {
+    flex-direction: row;
+    gap: 16px;
+  }
+  .body-l {
+    flex: 2;
+  }
+  .body-r {
+    flex: 1;
+  }
+  
+  #statesSummary {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+  
+  .student-card-header {
+    flex-direction: row;
+    align-items: center;
+  }
+  .student-card > div:last-child {
+    flex-direction: row;
+  }
+}
+
+/* Desktop large */
+@media(min-width: 1400px) {
+  .cnt {
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .stats-row {
+    gap: 18px;
+  }
+  .sc {
+    padding: 20px;
+  }
+  .sc-val {
+    font-size: 32px;
+  }
+}
+
+/* Améliorations tactiles pour mobile */
+@media(max-width: 599px) {
+  button,
+  .tab,
+  .search-bar button,
+  .search-bar input,
+  #tab-absences button,
+  #tab-absences input {
+    min-height: 38px;
+  }
+  
+  .alrt-item,
+  .student-card,
+  .prog-card {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  .alrt-item:active,
+  .student-card:active,
+  .prog-card:active {
+    background: var(--blue-bg);
+    transform: scale(0.99);
+  }
+}
+
+/* Animation pour les cartes */
+.sc, .card, .student-card, .prog-card, .alrt-item {
+  transition: all 0.2s ease;
+}
+
+/* Scrollbar personnalisée pour les tables */
+#tab-absences > div:first-child + div::-webkit-scrollbar {
+  height: 6px;
+}
+
+#tab-absences > div:first-child + div::-webkit-scrollbar-track {
+  background: var(--brd);
+  border-radius: 3px;
+}
+
+#tab-absences > div:first-child + div::-webkit-scrollbar-thumb {
+  background: var(--blue);
+  border-radius: 3px;
+}
+
+/* Responsive pour le canvas des graphiques */
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+
+/* Ajustement des blocs de règles métier */
+.cb .pr {
+  flex-wrap: wrap;
+}
+
+@media(max-width: 599px) {
+  .cb .pr {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .cb .pr .pr-lbl {
+    width: auto;
+  }
+  .cb .pr .pr-bar {
+    width: 100%;
+  }
+  .cb .pr > div:last-child {
+    width: auto;
+  }
+}
+
+/* État vide amélioré */
+.empty-state {
+  padding: 40px 16px;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Badge d'alerte */
+.badge {
+  white-space: nowrap;
+}
+
+
+/* Conteneur du graphique - empêche le débordement */
+.card > div[style*="height:240px"] {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+#chartMatieres {
+  max-width: 100% !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 200px;
+}
+
+/* Conteneur de la table des absences */
+#tab-absences > div:first-child + div {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Table responsive - ne dépasse pas */
+table {
+  width: 100%;
+  max-width: 100%;
+  display: table;
+  table-layout: auto;
+}
+
+/* Pour les très petits écrans, réduire la largeur minimale */
+@media(max-width: 480px) {
+  table {
+    min-width: 450px;
+  }
+  
+  /* Réduire la taille des colonnes pour mieux s'adapter */
+  th, td {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  
+  .badge {
+    font-size: 8px;
+    padding: 2px 5px;
+    white-space: nowrap;
+  }
+  
+  button[onclick="justifyAbsence"] {
+    font-size: 9px !important;
+    padding: 2px 6px !important;
+  }
+}
+
+/* Correction du conteneur du graphique en camembert */
+#chartEtats {
+  max-width: 100% !important;
+  max-height: 180px !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* Conteneur des stats summary - éviter débordement */
+#statesSummary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+@media(max-width: 480px) {
+  #statesSummary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Conteneur des états auto */
+#statesContainer {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#statesContainer > div {
+  min-width: 280px;
+}
+
+/* Correction générale pour tous les conteneurs overflow */
+.cnt, .body, .body-l, .body-r, .card {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Les cartes ne doivent pas dépasser */
+.card {
+  overflow-x: auto;
+}
+
+/* Scrollbar discrète pour les tables */
+#tab-absences > div:first-child + div::-webkit-scrollbar {
+  height: 5px;
+}
+
+#tab-absences > div:first-child + div::-webkit-scrollbar-track {
+  background: var(--brd);
+  border-radius: 3px;
+}
+
+#tab-absences > div:first-child + div::-webkit-scrollbar-thumb {
+  background: var(--blue);
+  border-radius: 3px;
 }
 </style>
 </head>
@@ -384,7 +953,7 @@ tr:hover td{background:#fafbff}
 </div>
 
 <script>
-const API = 'http://localhost/gestion-absences/backend/api/index.php?route=';
+const API = 'http://localhost:8888/gestion-absences/backend/api/index.php?route=';
 
 function getToken(){return localStorage.getItem('token')||sessionStorage.getItem('token')||'';}
 

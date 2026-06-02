@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>HEM — Tableau de bord</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#your-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Absences">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
@@ -180,23 +185,112 @@ tr:hover td{background:#fafbff}
 /* BADGES */
 .stat-badge{position:absolute;top:10px;right:12px;font-size:8px;font-weight:700;padding:2px 8px;border-radius:12px}
 
-/* RESPONSIVE */
-@media(max-width:899px){
-  .hbg{display:flex}
-  .sb{transform:translateX(-100%)}
-  .sb.open{transform:translateX(0)}
-  .main{margin-left:0}
-  .top{padding-left:60px}
-  .stats-row{grid-template-columns:repeat(2,1fr)}
-  .body{grid-template-columns:1fr;display:flex;flex-direction:column}
-  .body-r{width:100%}
-  .aq-grid{grid-template-columns:repeat(4,1fr)}
+@media(max-width: 1024px) {
+  .stats-row { gap: 12px; }
+  .aq-grid { grid-template-columns: repeat(4, 1fr); }
+  .body { grid-template-columns: 1fr 280px; }
+  .top-search { max-width: 240px; }
+  .top-user-info strong { font-size: 11px; }
+  .top-user-info span { font-size: 9px; }
 }
-@media(max-width:599px){
-  .stats-row{grid-template-columns:repeat(2,1fr)}
-  .aq-grid{grid-template-columns:repeat(4,1fr)}
-  .cnt{padding:12px}
-  table th:nth-child(4),table td:nth-child(4){display:none}
+
+@media(max-width: 899px) {
+  .hbg { display: flex; }
+  .sb { transform: translateX(-100%); }
+  .sb.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  
+  .top { 
+    padding-left: 60px; 
+    padding-right: 12px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--th);
+  }
+  .top-brand-sub { display: none; }
+  .top-search { max-width: 200px; }
+  .top-user-info { display: none; }
+  .top-date span { display: none; }
+  
+  .stats-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .body { grid-template-columns: 1fr; gap: 16px; }
+  .body-r { width: 100%; }
+  
+  .aq-grid { gap: 8px; }
+  .aq-item { padding: 8px 4px; }
+  .aq-ico { width: 32px; height: 32px; }
+  .aq-lbl { font-size: 8.5px; }
+  
+  .table-wrapper { overflow-x: auto; }
+  table { min-width: 500px; }
+}
+
+@media(max-width: 599px) {
+  .cnt { padding: 12px; }
+  
+  .stats-row { grid-template-columns: 1fr; gap: 10px; }
+  
+  .sc { padding: 14px; }
+  .sc-icon-wrap { width: 36px; height: 36px; }
+  .sc-val { font-size: 24px; }
+  
+  .aq-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  
+  .top { padding-left: 55px; padding-right: 10px; gap: 8px; }
+  .top-search { min-width: 120px; }
+  .top-date { padding: 3px 6px; }
+  .top-bell { display: none; }
+  .top-divider:first-of-type { display: none; }
+  
+  .evo-header { flex-direction: column; align-items: stretch; gap: 8px; }
+  .evo-period-btn { align-self: flex-start; }
+  
+  .alrt-hd, .appel-hd { flex-direction: column; align-items: stretch; gap: 8px; }
+  .alrt-item { flex-direction: column; gap: 6px; }
+  .alrt-time { align-self: flex-end; }
+  
+  .appel-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .appel-count { align-self: flex-end; }
+  
+  .ch { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+
+@media(max-width: 480px) {
+  body { font-size: 12px; }
+  
+  .top-brand-title { font-size: 14px; }
+  .top-search { display: none; }
+  
+  .aq-grid { grid-template-columns: repeat(2, 1fr); }
+  
+  .top-user .top-av { width: 30px; height: 30px; font-size: 11px; }
+  
+  .stats-row { gap: 8px; }
+  .sc { padding: 12px; }
+  .sc-val { font-size: 22px; }
+}
+
+/* Support landscape sur mobile */
+@media(max-width: 899px) and (orientation: landscape) {
+  .sb { width: 180px; }
+  .top { min-height: 55px; }
+  .top-user-info { display: flex; flex-direction: column; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .aq-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Desktop large */
+@media(min-width: 1400px) {
+  .cnt { max-width: 1400px; margin: 0 auto; width: 100%; }
+  .stats-row { gap: 18px; }
+  .sc { padding: 20px; }
+  .sc-val { font-size: 32px; }
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 </style>
 </head>
@@ -546,7 +640,7 @@ tr:hover td{background:#fafbff}
 
 <script>
 /* ── CONFIG API ── */
-const API_BASE = 'http://localhost/gestion-absences/backend/api/index.php?route=';
+const API_BASE = 'http://localhost:8888/gestion-absences/backend/api/index.php?route=';
 const ROUTES = {
     stats:     'dashboard/stats',
     alerts:    'dashboard/alerts',
