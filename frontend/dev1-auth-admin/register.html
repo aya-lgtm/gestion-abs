@@ -82,7 +82,7 @@
     if (!first_name || !last_name || !email || !password) { showError('Veuillez remplir tous les champs obligatoires.'); return; }
     btn.classList.add('loading'); btn.disabled = true;
     try {
-      const res = await fetch('http://localhost:8888/absence-management-app/backend/api/index.php?route=register', {
+      const res = await fetch('http://localhost/absence-management-app/backend/api/index.php?route=register', {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json',

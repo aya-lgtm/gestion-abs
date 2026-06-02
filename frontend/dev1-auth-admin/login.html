@@ -27,7 +27,6 @@
       position: relative;
     }
 
-    /* TOP BAR */
     .topbar {
       display: flex;
       justify-content: flex-end;
@@ -35,7 +34,6 @@
     }
     .topbar svg { color: #1a1a2e; }
 
-    /* TITLE */
     h1 {
       font-size: 28px;
       font-weight: 700;
@@ -48,7 +46,6 @@
       margin-bottom: 36px;
     }
 
-    /* FIELDS */
     .field { margin-bottom: 20px; }
     .field label {
       display: block;
@@ -57,9 +54,7 @@
       color: #1a1a2e;
       margin-bottom: 8px;
     }
-    .input-wrap {
-      position: relative;
-    }
+    .input-wrap { position: relative; }
     .field input {
       width: 100%;
       border: 1.5px solid #e8eaf0;
@@ -88,7 +83,6 @@
       align-items: center;
     }
 
-    /* REMEMBER + FORGOT */
     .options {
       display: flex;
       align-items: center;
@@ -105,26 +99,26 @@
     }
     .remember input[type="checkbox"] { display: none; }
     .checkbox-custom {
-  width: 20px; height: 20px;
-  border-radius: 6px;
-  background: #fff;
-  border: 1.5px solid #e8eaf0;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  transition: background 0.2s, border-color 0.2s;
-}
-.checkbox-custom svg { 
-  color: white; 
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.remember input[type="checkbox"]:checked ~ .checkbox-custom {
-  background: #3b5bfc;
-  border-color: #3b5bfc;
-}
-.remember input[type="checkbox"]:checked ~ .checkbox-custom svg {
-  opacity: 1;
-}
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1.5px solid #e8eaf0;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .checkbox-custom svg {
+      color: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .remember input[type="checkbox"]:checked ~ .checkbox-custom {
+      background: #3b5bfc;
+      border-color: #3b5bfc;
+    }
+    .remember input[type="checkbox"]:checked ~ .checkbox-custom svg {
+      opacity: 1;
+    }
     .forgot {
       font-size: 13px;
       color: #3b5bfc;
@@ -133,7 +127,6 @@
     }
     .forgot:hover { text-decoration: underline; }
 
-    /* ERROR */
     .error-msg {
       display: none;
       background: #fff0f0;
@@ -146,7 +139,6 @@
     }
     .error-msg.show { display: block; }
 
-    /* BUTTON */
     .btn-login {
       width: 100%;
       background: #3b5bfc;
@@ -176,16 +168,11 @@
     .btn-login.loading .btn-text { display: none; }
     .btn-login.loading .spinner { display: block; }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    
-
-    
   </style>
 </head>
 <body>
 <div class="phone">
 
-  <!-- TOP BAR -->
   <div class="topbar">
     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -193,14 +180,11 @@
     </svg>
   </div>
 
-  <!-- TITLE -->
   <h1>Bienvenue !</h1>
   <p class="subtitle">Connectez-vous à votre compte</p>
 
-  <!-- ERROR -->
   <div class="error-msg" id="errorMsg"></div>
 
-  <!-- EMAIL -->
   <div class="field">
     <label>Email</label>
     <div class="input-wrap">
@@ -208,7 +192,6 @@
     </div>
   </div>
 
-  <!-- PASSWORD -->
   <div class="field">
     <label>Mot de passe</label>
     <div class="input-wrap">
@@ -222,7 +205,6 @@
     </div>
   </div>
 
-  <!-- OPTIONS -->
   <div class="options">
     <label class="remember">
       <input type="checkbox" id="remember" />
@@ -236,15 +218,10 @@
     <a href="#" class="forgot" onclick="showForgotMessage()">Mot de passe oublié ?</a>
   </div>
 
-  <!-- BUTTON -->
   <button class="btn-login" id="loginBtn" onclick="handleLogin()">
     <span class="btn-text">Se connecter</span>
     <div class="spinner"></div>
   </button>
-
-  
-
- 
 
 </div>
 
@@ -259,7 +236,7 @@
   async function handleLogin() {
     const email    = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
-    const remember = document.getElementById('remember').checked; // ← récupère l'état
+    const remember = document.getElementById('remember').checked;
     const btn      = document.getElementById('loginBtn');
     const errorMsg = document.getElementById('errorMsg');
 
@@ -270,9 +247,9 @@
     btn.disabled = true;
 
     try {
+      // ✅ CORRECTION 1 : URL correcte vers le backend PHP
       const response = await fetch(
-        'http://localhost:8888/absence-management-app/backend/api/index.php?route=login',
-        {
+'http://localhost/gestion-absences/backend/api/index.php/login',       {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
@@ -285,7 +262,6 @@
         return;
       }
 
-      // "Se souvenir de moi" — sessionStorage si décoché, localStorage si coché
       const storage = remember ? localStorage : sessionStorage;
       storage.setItem('token', data.token);
       storage.setItem('user', JSON.stringify(data.user));
@@ -302,7 +278,7 @@
       }
 
     } catch (err) {
-      showError('Erreur de connexion au serveur. Vérifiez que le backend est actif.');
+      showError('Erreur de connexion au serveur. Vérifiez que XAMPP est actif.');
     } finally {
       btn.classList.remove('loading');
       btn.disabled = false;
@@ -315,19 +291,14 @@
     el.classList.add('show');
   }
 
-  // NOUVEAU
-const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-const user  = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
-if (token && user.role) window.location.href = 'admin-dashboard.html';
-
+  // ✅ CORRECTION 2 : Redirection vers admin-dashboard (pas user-management)
+  const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+  const user  = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
+  if (token && user.role) window.location.href = 'admin-dashboard.html';
 
   function showForgotMessage() {
-  showError('Contactez votre administrateur pour réinitialiser votre mot de passe.');
-}
-
-
-
-  
+    showError('Contactez votre administrateur pour réinitialiser votre mot de passe.');
+  }
 </script>
 </body>
 </html>

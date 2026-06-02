@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HEM — Sauvegardes</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#4361EE;--blue-d:#3451d1;--blue-bg:#EEF2FF;
+  --green:#2DC653;--green-bg:#EDFBF1;
+  --orange:#FF6B2B;--orange-bg:#FFF0EA;
+  --purple:#9B5DE5;--purple-bg:#F3EBFF;
+  --red:#F72585;--red-bg:#FEE8F2;
+  --sw:210px;--th:64px;
+  --txt:#1a1a2e;--muted:#8892a4;--brd:#E8EDF5;--bg:#F4F6FB;
+  --radius:14px;--shadow:0 2px 12px rgba(67,97,238,.08);
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh;font-size:13px;overflow-x:hidden}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;backdrop-filter:blur(2px)}
+#ov.show{display:block}
+.hbg{display:none;position:fixed;top:13px;left:14px;z-index:200;background:#fff;border:1px solid var(--brd);border-radius:9px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,.12)}
+.hbg svg{width:18px;height:18px;stroke:var(--blue);stroke-width:2;fill:none}
+.sb{width:var(--sw);background:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;border-right:1px solid var(--brd);transition:transform .25s ease}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.logo-w{display:flex;align-items:center;gap:10px}
+.logo-box{width:42px;height:42px;border:1.5px solid #dde3f4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;overflow:hidden}
+.logo-box img{width:100%;height:100%;object-fit:contain;padding:3px}
+.logo-hem{font-size:19px;font-weight:900;color:var(--blue);letter-spacing:-1px;line-height:1}
+.logo-bs{font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:1px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:12px;color:#5a6478;cursor:pointer;transition:all .15s;text-decoration:none;border-radius:10px;margin:2px 10px}
+.ni-l{display:flex;align-items:center;gap:10px}
+.ni:hover{background:#F5F7FF;color:var(--blue)}
+.ni.active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 3px 12px rgba(67,97,238,.3)}
+.ni.active svg{stroke:#fff}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.ni-chev{width:10px;height:10px;flex-shrink:0;opacity:.45}
+.ni-badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:700;flex-shrink:0}
+.sb-bot{padding:14px 16px;border-top:1px solid var(--brd);flex-shrink:0}
+.sb-school{text-align:center;font-size:12px;font-weight:700;color:var(--txt)}
+.sb-school-sub{text-align:center;font-size:10px;color:var(--muted);margin-bottom:2px}
+.sb-ver{text-align:center;font-size:10px;color:#c0c8d4;margin-bottom:8px}
+.logout{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px;color:var(--red);cursor:pointer;border-radius:8px;transition:background .15s;font-weight:500}
+.logout:hover{background:var(--red-bg)}
+.logout svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--brd);padding:0 24px;display:flex;align-items:center;height:var(--th);position:sticky;top:0;z-index:50;gap:12px}
+.top-brand-title{font-size:20px;font-weight:800;color:var(--txt);letter-spacing:-.5px;line-height:1}
+.top-brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.top-r{display:flex;align-items:center;gap:14px;margin-left:auto;flex-shrink:0}
+.top-bell{position:relative;cursor:pointer}
+.top-bell svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2}
+.top-bell-badge{position:absolute;top:-3px;right:-4px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.top-divider{width:1px;height:30px;background:var(--brd)}
+.top-date{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);border:1px solid var(--brd);border-radius:8px;padding:5px 10px;background:#F8FAFF}
+.top-date svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2}
+.top-user{display:flex;align-items:center;gap:10px;cursor:pointer}
+.top-av{width:38px;height:38px;border-radius:50%;border:2px solid var(--brd);flex-shrink:0;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.top-user-info strong{display:block;font-size:12.5px;font-weight:700;color:var(--txt)}
+.top-user-info span{font-size:10px;color:var(--muted)}
+.cnt{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);overflow:hidden;box-shadow:var(--shadow)}
+.ch{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.ct{font-size:13px;font-weight:700;color:var(--txt)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Poppins',sans-serif;transition:all .15s}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 3px 12px rgba(67,97,238,.3)}
+.btn-primary:hover{background:var(--blue-d)}
+.btn-outline{background:#fff;color:var(--txt);border:1px solid var(--brd)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#25b34a}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#d4107a}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sc{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);padding:18px;box-shadow:var(--shadow)}
+.sc-icon-wrap{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.sc-icon-wrap svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.sc-lbl{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.sc-val{font-size:24px;font-weight:800;color:var(--txt)}
+.sc-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.sauvegarde-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:16px 18px}
+.sv-card{background:#FAFBFF;border:1px solid var(--brd);border-radius:12px;padding:18px}
+.sv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sv-title{font-size:13px;font-weight:700;color:var(--txt)}
+.sv-badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:10px}
+.sv-desc{font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.sv-actions{display:flex;gap:8px}
+.progress-bar{background:#EEF2FF;border-radius:4px;height:6px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#4361EE,#9B5DE5)}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--brd);font-size:10px;text-transform:uppercase;letter-spacing:.4px;background:#FAFBFF}
+td{padding:10px 14px;border-bottom:1px solid #f4f6fd;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700}
+.badge-ok{background:#EDFBF1;color:#2DC653}
+.badge-warn{background:#FFF0EA;color:#FF6B2B}
+.badge-info{background:#EEF2FF;color:#4361EE}
+.empty{text-align:center;padding:32px;color:var(--muted);font-size:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:12px 18px;border-radius:12px;font-size:12px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:500;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#1a3a2a}.toast.success svg{stroke:var(--green)}
+.toast svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke-width:2.5}
+@media(max-width:899px){
+  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
+  .main{margin-left:0}.top{padding-left:60px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .sauvegarde-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<button class="hbg" id="hbg"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+<div id="ov"></div>
+
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="logo-w">
+      <div class="logo-box">
+        <img src="logo-hem.png" alt="HEM" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;"><span style="font-size:13px;font-weight:900;color:var(--blue)">HEM</span><div style="height:2px;width:70%;background:var(--orange);border-radius:1px;margin-top:2px"></div></div>
+      </div>
+      <div><div class="logo-hem">HEM</div><div class="logo-bs">BUSINESS SCHOOL</div></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <a class="ni" href="admin-dashboard.html"><div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tableau de bord</div></a>
+    <a class="ni" href="user-management.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Employés</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="student-management.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Étudiants</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="filieres-modules.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Filières &amp; Matières</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="#"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Absences</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="statistiques.html"><div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistiques</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="notifications.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</div><div class="ni-badge" id="notifBadge">0</div></a>
+    <a class="ni" href="rapports.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Rapports</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni" href="logs.html"><div class="ni-l"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Logs d'activité</div><svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></a>
+    <a class="ni active" href="sauvegardes.html"><div class="ni-l"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Sauvegardes</div></a>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-school">HEM Business School</div>
+    <div class="sb-school-sub">Système d'administration</div>
+    <div class="sb-ver">Version 2.0.0</div>
+    <div class="logout" onclick="handleLogout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Se déconnecter</div>
+  </div>
+</aside>
+
+<div class="main" id="main">
+  <div class="top">
+    <div><div class="top-brand-title">Sauvegardes</div><div class="top-brand-sub">Sauvegarde et restauration des données</div></div>
+    <div class="top-r">
+      <div class="top-bell"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="top-bell-badge">0</div></div>
+      <div class="top-divider"></div>
+      <div class="top-date"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="topDate">—</span></div>
+      <div class="top-divider"></div>
+      <div class="top-user">
+        <div class="top-av"><span id="uInit">AH</span></div>
+        <div class="top-user-info"><strong id="uName">Admin HEM</strong><span id="uRole">Administrateur</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cnt">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="sc">
+        <div class="sc-icon-wrap" style="background:var(--blue-bg)"><svg style="stroke:var(--blue)" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+        <div class="sc-lbl">Sauvegardes totales</div>
+        <div class="sc-val" id="totalSauv">0</div>
+        <div class="sc-sub">fichiers créés</div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon-wrap" style="background:var(--green-bg)"><svg style="stroke:var(--green)" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="sc-lbl">Dernière sauvegarde</div>
+        <div class="sc-val" style="font-size:16px" id="lastSauv">—</div>
+        <div class="sc-sub">automatique</div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon-wrap" style="background:var(--orange-bg)"><svg style="stroke:var(--orange)" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <div class="sc-lbl">Tables sauvegardées</div>
+        <div class="sc-val">8</div>
+        <div class="sc-sub">tables MySQL</div>
+      </div>
+      <div class="sc">
+        <div class="sc-icon-wrap" style="background:var(--purple-bg)"><svg style="stroke:var(--purple)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="sc-lbl">Prochain backup</div>
+        <div class="sc-val" style="font-size:16px" id="nextSauv">—</div>
+        <div class="sc-sub">automatique</div>
+      </div>
+    </div>
+
+    <!-- OPTIONS DE SAUVEGARDE -->
+    <div class="card">
+      <div class="ch"><div class="ct">💾 Options de sauvegarde</div></div>
+      <div class="sauvegarde-grid">
+
+        <div class="sv-card">
+          <div class="sv-header">
+            <div class="sv-title">Sauvegarde complète</div>
+            <span class="sv-badge" style="background:#EDFBF1;color:#2DC653">Recommandé</span>
+          </div>
+          <div class="sv-desc">Exporte toutes les tables de la base de données : étudiants, absences, sessions, utilisateurs, filières, matières et états.</div>
+          <div class="sv-actions">
+            <button class="btn btn-green" onclick="sauvegarder('complet')" style="font-size:11px;padding:7px 14px">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Sauvegarder maintenant
+            </button>
+          </div>
+        </div>
+
+        <div class="sv-card">
+          <div class="sv-header">
+            <div class="sv-title">Sauvegarde étudiants</div>
+            <span class="sv-badge" style="background:#EEF2FF;color:#4361EE">Partielle</span>
+          </div>
+          <div class="sv-desc">Exporte uniquement les données des étudiants et leurs absences associées.</div>
+          <div class="sv-actions">
+            <button class="btn btn-outline" onclick="sauvegarder('etudiants')" style="font-size:11px;padding:7px 14px">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Sauvegarder
+            </button>
+          </div>
+        </div>
+
+        <div class="sv-card">
+          <div class="sv-header">
+            <div class="sv-title">Sauvegarde absences</div>
+            <span class="sv-badge" style="background:#FFF0EA;color:#FF6B2B">Partielle</span>
+          </div>
+          <div class="sv-desc">Exporte toutes les absences, sessions et états automatiques des étudiants.</div>
+          <div class="sv-actions">
+            <button class="btn btn-outline" onclick="sauvegarder('absences')" style="font-size:11px;padding:7px 14px">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Sauvegarder
+            </button>
+          </div>
+        </div>
+
+        <div class="sv-card">
+          <div class="sv-header">
+            <div class="sv-title">Sauvegarde utilisateurs</div>
+            <span class="sv-badge" style="background:#F3EBFF;color:#9B5DE5">Sécurisé</span>
+          </div>
+          <div class="sv-desc">Exporte les comptes administrateurs et professeurs (sans les mots de passe).</div>
+          <div class="sv-actions">
+            <button class="btn btn-outline" onclick="sauvegarder('users')" style="font-size:11px;padding:7px 14px">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Sauvegarder
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- HISTORIQUE -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">🕐 Historique des sauvegardes</div>
+        <button class="btn btn-outline" onclick="clearHistory()" style="font-size:11px;padding:6px 12px;color:var(--red);border-color:var(--red)">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4h6v2"/></svg>
+          Vider l'historique
+        </button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Type</th><th>Date & Heure</th><th>Taille</th><th>Statut</th><th>Action</th></tr></thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" class="empty">Aucune sauvegarde effectuée pour le moment</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="card">
+      <div class="ch"><div class="ct">ℹ️ Informations système</div></div>
+      <div style="padding:16px 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+        <div style="background:#FAFBFF;border:1px solid var(--brd);border-radius:10px;padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Base de données</div>
+          <div style="font-size:12px;color:var(--txt);margin-bottom:4px">Nom : <strong>gestion_absences</strong></div>
+          <div style="font-size:12px;color:var(--txt);margin-bottom:4px">Moteur : <strong>MySQL (XAMPP)</strong></div>
+          <div style="font-size:12px;color:var(--txt)">Tables : <strong>8 tables</strong></div>
+        </div>
+        <div style="background:#FAFBFF;border:1px solid var(--brd);border-radius:10px;padding:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Tables sauvegardées</div>
+          <div style="font-size:11px;color:var(--txt);display:flex;flex-wrap:wrap;gap:6px" id="tablesList">
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">students</span>
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">absences</span>
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">sessions</span>
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">users</span>
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">filieres</span>
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">subjects</span>
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">student_states</span>
+            <span style="background:#EEF2FF;color:#4361EE;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600">campuses</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg id="toastIco" viewBox="0 0 24 24"></svg><span id="toastMsg"></span></div>
+
+<script>
+const API = 'http://localhost/gestion-absences/backend/api/index.php';
+function getToken(){ return localStorage.getItem('token') || sessionStorage.getItem('token') || ''; }
+
+let history = JSON.parse(localStorage.getItem('sauvegarde_history') || '[]');
+
+function initUser() {
+  try {
+    const u = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
+    if (u.first_name) {
+      document.getElementById('uName').textContent = u.first_name + ' ' + u.last_name;
+      document.getElementById('uRole').textContent = u.role === 'admin' ? 'Super Administrateur' : u.role;
+      document.getElementById('uInit').textContent = (u.first_name[0] + u.last_name[0]).toUpperCase();
+    }
+  } catch(e) {}
+  const now = new Date();
+  document.getElementById('topDate').textContent = now.toLocaleDateString('fr-FR', {day:'numeric',month:'long',year:'numeric'});
+  const next = new Date(now);
+  next.setDate(next.getDate() + 1);
+  next.setHours(2, 0, 0, 0);
+  document.getElementById('nextSauv').textContent = next.toLocaleDateString('fr-FR', {day:'numeric',month:'short'}) + ' 02:00';
+}
+
+function renderHistory() {
+  const tbody = document.getElementById('historyBody');
+  document.getElementById('totalSauv').textContent = history.length;
+  if (!history.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Aucune sauvegarde effectuée pour le moment</td></tr>';
+    document.getElementById('lastSauv').textContent = '—';
+    return;
+  }
+  document.getElementById('lastSauv').textContent = new Date(history[0].date).toLocaleDateString('fr-FR', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  tbody.innerHTML = history.map((s, i) => `
+    <tr>
+      <td><strong>${s.label}</strong></td>
+      <td style="color:var(--muted)">${new Date(s.date).toLocaleString('fr-FR')}</td>
+      <td style="color:var(--muted)">${s.size}</td>
+      <td><span class="badge badge-ok">✓ Succès</span></td>
+      <td>
+        <button onclick="telecharger(${i})" style="font-size:10px;padding:3px 8px;background:var(--blue-bg);color:var(--blue);border:none;border-radius:6px;cursor:pointer;font-weight:600">Télécharger</button>
+        <button onclick="supprimerSauvegarde(${i})" style="font-size:10px;padding:3px 8px;background:var(--red-bg);color:var(--red);border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-left:4px">Supprimer</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function sauvegarder(type) {
+  const labels = { complet:'Sauvegarde complète', etudiants:'Étudiants', absences:'Absences', users:'Utilisateurs' };
+  showToast('Sauvegarde en cours...', 'info');
+
+  try {
+    let data = { tables: [], date: new Date().toISOString() };
+
+    if (type === 'etudiants' || type === 'complet') {
+      const r = await fetch(API + '/students', { headers: { 'Authorization': 'Bearer ' + getToken() } });
+      const d = await r.json();
+      if (d.success) data.students = d.data;
+    }
+    if (type === 'absences' || type === 'complet') {
+      const r = await fetch(API + '/absences', { headers: { 'Authorization': 'Bearer ' + getToken() } });
+      const d = await r.json();
+      if (d.success) data.absences = d.data;
+    }
+    if (type === 'users' || type === 'complet') {
+      const r = await fetch(API + '/users', { headers: { 'Authorization': 'Bearer ' + getToken() } });
+      const d = await r.json();
+      if (d.success) data.users = d.data;
+    }
+
+    const json = JSON.stringify(data, null, 2);
+    const size = (new Blob([json]).size / 1024).toFixed(1) + ' KB';
+
+    const entry = {
+      type, label: labels[type],
+      date: new Date().toISOString(),
+      size, data: json
+    };
+
+    history.unshift(entry);
+    localStorage.setItem('sauvegarde_history', JSON.stringify(history));
+    renderHistory();
+
+    // Téléchargement automatique
+    const blob = new Blob([json], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sauvegarde_' + type + '_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+
+    showToast('Sauvegarde ' + labels[type] + ' réussie !', 'success');
+  } catch(e) {
+    showToast('Erreur lors de la sauvegarde', 'error');
+    console.error(e);
+  }
+}
+
+function telecharger(index) {
+  const s = history[index];
+  const blob = new Blob([s.data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sauvegarde_' + s.type + '_' + new Date(s.date).toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function supprimerSauvegarde(index) {
+  if (!confirm('Supprimer cette sauvegarde ?')) return;
+  history.splice(index, 1);
+  localStorage.setItem('sauvegarde_history', JSON.stringify(history));
+  renderHistory();
+  showToast('Sauvegarde supprimée', 'success');
+}
+
+function clearHistory() {
+  if (!confirm('Vider tout l\'historique des sauvegardes ?')) return;
+  history = [];
+  localStorage.setItem('sauvegarde_history', JSON.stringify(history));
+  renderHistory();
+  showToast('Historique vidé', 'success');
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIco').innerHTML = type === 'success'
+    ? '<polyline points="20 6 9 17 4 12"/>'
+    : '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  t.className = 'toast ' + (type === 'success' ? 'success' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+const hbg = document.getElementById('hbg'), sb = document.getElementById('sb'), ov = document.getElementById('ov');
+hbg.addEventListener('click', () => { sb.classList.add('open'); ov.classList.add('show'); });
+ov.addEventListener('click',  () => { sb.classList.remove('open'); ov.classList.remove('show'); });
+
+function handleLogout() {
+  if (confirm('Voulez-vous vous déconnecter ?')) {
+    ['token','user'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+    window.location.href = 'login.html';
+  }
+}
+
+initUser();
+renderHistory();
+</script>
+</body>
+</html>

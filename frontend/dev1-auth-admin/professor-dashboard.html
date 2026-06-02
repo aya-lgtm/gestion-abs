@@ -831,15 +831,15 @@ tr.retard-row td{background:#fff8f0}
 </div>
 
 <script>
-/* ═══════════════════════════
-   CONFIG
-═══════════════════════════ */
 const API = 'http://localhost:8888/absence-management-app/backend/api/index.php?route=';
 
-let profUser  = null;
+let profUser   = null;
+let mySubjects = [];
+let myFilieres = [];
 let mySessions = [];
+
 let currentSession = null;
-let appelData  = [];
+let appelData = [];
 let recapPayload = null;
 
 /* ── DEMO DATA ── */

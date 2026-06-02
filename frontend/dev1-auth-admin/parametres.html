@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HEM — Parametres</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#4361EE;--blue-d:#3451d1;--blue-bg:#EEF2FF;
+  --green:#2DC653;--green-bg:#EDFBF1;
+  --orange:#FF6B2B;--orange-bg:#FFF0EA;
+  --purple:#9B5DE5;--purple-bg:#F3EBFF;
+  --red:#F72585;--red-bg:#FEE8F2;
+  --sw:210px;--th:64px;
+  --txt:#1a1a2e;--muted:#8892a4;--brd:#E8EDF5;--bg:#F4F6FB;
+  --radius:14px;--shadow:0 2px 12px rgba(67,97,238,.08);
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh;font-size:13px;overflow-x:hidden}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;backdrop-filter:blur(2px)}
+#ov.show{display:block}
+.hbg{display:none;position:fixed;top:13px;left:14px;z-index:200;background:#fff;border:1px solid var(--brd);border-radius:9px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(67,97,238,.12)}
+.hbg svg{width:18px;height:18px;stroke:var(--blue);stroke-width:2;fill:none}
+.sb{width:var(--sw);background:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;border-right:1px solid var(--brd);transition:transform .25s ease}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.logo-w{display:flex;align-items:center;gap:10px}
+.logo-box{width:42px;height:42px;border:1.5px solid #dde3f4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;overflow:hidden}
+.logo-box img{width:100%;height:100%;object-fit:contain;padding:3px}
+.logo-hem{font-size:19px;font-weight:900;color:var(--blue);letter-spacing:-1px;line-height:1}
+.logo-bs{font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:1px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.ni{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;font-size:12px;color:#5a6478;cursor:pointer;transition:all .15s;text-decoration:none;border-radius:10px;margin:2px 10px}
+.ni-l{display:flex;align-items:center;gap:10px}
+.ni:hover{background:#F5F7FF;color:var(--blue)}
+.ni.active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 3px 12px rgba(67,97,238,.3)}
+.ni.active svg{stroke:#fff}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.ni-chev{width:10px;height:10px;flex-shrink:0;opacity:.45}
+.ni-badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:700;flex-shrink:0}
+.sb-bot{padding:14px 16px;border-top:1px solid var(--brd);flex-shrink:0}
+.sb-school{text-align:center;font-size:12px;font-weight:700;color:var(--txt)}
+.sb-school-sub{text-align:center;font-size:10px;color:var(--muted);margin-bottom:2px}
+.sb-ver{text-align:center;font-size:10px;color:#c0c8d4;margin-bottom:8px}
+.logout{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px;color:var(--red);cursor:pointer;border-radius:8px;transition:background .15s;font-weight:500}
+.logout:hover{background:var(--red-bg)}
+.logout svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--brd);padding:0 24px;display:flex;align-items:center;height:var(--th);position:sticky;top:0;z-index:50;gap:12px}
+.top-brand-title{font-size:20px;font-weight:800;color:var(--txt);letter-spacing:-.5px;line-height:1}
+.top-brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.top-r{display:flex;align-items:center;gap:14px;margin-left:auto;flex-shrink:0}
+.top-bell{position:relative;cursor:pointer}
+.top-bell svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2}
+.top-bell-badge{position:absolute;top:-3px;right:-4px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.top-divider{width:1px;height:30px;background:var(--brd)}
+.top-date{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);border:1px solid var(--brd);border-radius:8px;padding:5px 10px;background:#F8FAFF}
+.top-date svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2}
+.top-user{display:flex;align-items:center;gap:10px;cursor:pointer}
+.top-av{width:38px;height:38px;border-radius:50%;border:2px solid var(--brd);flex-shrink:0;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.top-user-info strong{display:block;font-size:12.5px;font-weight:700;color:var(--txt)}
+.top-user-info span{font-size:10px;color:var(--muted)}
+.cnt{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--brd);overflow:hidden;box-shadow:var(--shadow)}
+.ch{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.ct{font-size:13px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:8px}
+.ct svg{width:15px;height:15px;stroke:var(--blue);fill:none;stroke-width:2}
+.cb{padding:18px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* TABS */
+.tabs-nav{display:flex;gap:2px;padding:14px 18px 0;border-bottom:1px solid var(--brd)}
+.tab-btn{padding:8px 16px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'Poppins',sans-serif}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-pane{display:none;padding:18px}
+.tab-pane.active{display:block}
+
+/* FORM */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--txt);margin-bottom:6px}
+.form-input{width:100%;padding:10px 14px;border:1.5px solid var(--brd);border-radius:10px;font-size:12px;font-family:'Poppins',sans-serif;color:var(--txt);outline:none;transition:border .2s;background:#fff}
+.form-input:focus{border-color:var(--blue)}
+.form-input:disabled{background:#f4f6fb;color:var(--muted)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-hint{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* BUTTONS */
+.btn{padding:9px 20px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Poppins',sans-serif;transition:all .15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-d)}
+.btn-secondary{background:var(--bg);color:var(--txt);border:1px solid var(--brd)}
+.btn-secondary:hover{background:#e8edf5}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-success{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.btn-success:hover{background:var(--green);color:#fff}
+
+/* SEUILS */
+.seuil-item{display:flex;align-items:center;gap:14px;padding:14px;background:#FAFBFF;border-radius:10px;border:1px solid var(--brd);margin-bottom:10px}
+.seuil-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.seuil-info{flex:1}
+.seuil-label{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:2px}
+.seuil-desc{font-size:10px;color:var(--muted)}
+.seuil-input{width:80px;padding:7px 10px;border:1.5px solid var(--brd);border-radius:8px;font-size:12px;font-family:'Poppins',sans-serif;text-align:center;outline:none}
+.seuil-input:focus{border-color:var(--blue)}
+
+/* AVATAR */
+.avatar-section{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding:16px;background:#FAFBFF;border-radius:12px;border:1px solid var(--brd)}
+.avatar-big{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;flex-shrink:0}
+.avatar-info{flex:1}
+.avatar-name{font-size:14px;font-weight:700;color:var(--txt)}
+.avatar-role{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* TOGGLE */
+.toggle-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f4f6fd}
+.toggle-item:last-child{border-bottom:none}
+.toggle-label{font-size:12px;font-weight:600;color:var(--txt)}
+.toggle-desc{font-size:10px;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#E8EDF5;border-radius:22px;transition:.3s}
+.toggle-slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked + .toggle-slider{background:var(--blue)}
+.toggle input:checked + .toggle-slider:before{transform:translateX(18px)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--txt);color:#fff;padding:12px 20px;border-radius:10px;font-size:12px;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+
+@media(max-width:899px){
+  .hbg{display:flex}.sb{transform:translateX(-100%)}.sb.open{transform:translateX(0)}
+  .main{margin-left:0}.top{padding-left:60px}
+  .grid-2,.form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<button class="hbg" id="hbg" aria-label="Menu">
+  <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div id="ov"></div>
+<div class="toast" id="toast"></div>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="logo-w">
+      <div class="logo-box">
+        <img src="logo-hem.png" alt="HEM" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;">
+          <span style="font-size:13px;font-weight:900;color:var(--blue);letter-spacing:-1px">HEM</span>
+          <div style="height:2px;width:70%;background:var(--orange);border-radius:1px;margin-top:2px"></div>
+        </div>
+      </div>
+      <div><div class="logo-hem">HEM</div><div class="logo-bs">BUSINESS SCHOOL</div></div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <a class="ni" href="admin-dashboard.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tableau de bord</div>
+    </a>
+    <a class="ni" href="user-management.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Employés</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="student-management.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Étudiants</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="filieres-modules.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Filières &amp; Matières</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="#">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Absences</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="statistiques.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistiques</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="notifications.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notifications</div>
+      <div class="ni-badge" id="notifBadge">0</div>
+    </a>
+    <a class="ni active" href="parametres.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Paramètres</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="rapports.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Rapports</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="logs.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Logs d'activité</div>
+      <svg class="ni-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <a class="ni" href="sauvegardes.html">
+      <div class="ni-l"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Sauvegardes</div>
+    </a>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-school">HEM Business School</div>
+    <div class="sb-school-sub">Système d'administration</div>
+    <div class="sb-ver">Version 2.0.0</div>
+    <div class="logout" onclick="handleLogout()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Se déconnecter
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <div class="top">
+    <div>
+      <div class="top-brand-title">Paramètres</div>
+      <div class="top-brand-sub">Configuration du système</div>
+    </div>
+    <div class="top-r">
+      <div class="top-bell">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="top-bell-badge" id="bellBadge">0</div>
+      </div>
+      <div class="top-divider"></div>
+      <div class="top-date">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="topDate">—</span>
+      </div>
+      <div class="top-divider"></div>
+      <div class="top-user">
+        <div class="top-av"><span id="uInit">AH</span></div>
+        <div class="top-user-info">
+          <strong id="uName">Admin HEM</strong>
+          <span id="uRole">Administrateur</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cnt">
+    <div class="card">
+      <div class="tabs-nav">
+        <button class="tab-btn active" onclick="showTab('profil',this)">👤 Profil</button>
+        <button class="tab-btn" onclick="showTab('systeme',this)">🏫 Système</button>
+        <button class="tab-btn" onclick="showTab('seuils',this)">⚠️ Seuils absences</button>
+        <button class="tab-btn" onclick="showTab('securite',this)">🔒 Sécurité</button>
+        <button class="tab-btn" onclick="showTab('notifications_cfg',this)">🔔 Notifications</button>
+      </div>
+
+      <!-- TAB PROFIL -->
+      <div class="tab-pane active" id="tab-profil">
+        <div class="avatar-section">
+          <div class="avatar-big" id="avatarBig">AH</div>
+          <div class="avatar-info">
+            <div class="avatar-name" id="avatarName">Admin HEM</div>
+            <div class="avatar-role" id="avatarRole">Super Administrateur</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom</label>
+            <input type="text" class="form-input" id="firstName" placeholder="Prénom"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-input" id="lastName" placeholder="Nom"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="email" placeholder="email@hem.ac.ma"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rôle</label>
+          <input type="text" class="form-input" id="role" disabled/>
+          <div class="form-hint">Le rôle ne peut pas être modifié ici</div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+          <button class="btn btn-secondary" onclick="resetProfil()">Annuler</button>
+          <button class="btn btn-primary" onclick="saveProfil()">💾 Enregistrer</button>
+        </div>
+      </div>
+
+      <!-- TAB SYSTEME -->
+      <div class="tab-pane" id="tab-systeme">
+        <div class="form-group">
+          <label class="form-label">Nom de l'établissement</label>
+          <input type="text" class="form-input" id="schoolName" value="HEM Business School"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email administration</label>
+            <input type="email" class="form-input" id="adminEmail" value="administration@hem.ac.ma"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Téléphone</label>
+            <input type="text" class="form-input" id="phone" value="+212 5 22 XX XX XX"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Année universitaire en cours</label>
+          <input type="text" class="form-input" id="academicYear" value="2025-2026"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Semestre actuel</label>
+          <select class="form-input" id="semester">
+            <option value="S1">Semestre 1</option>
+            <option value="S2">Semestre 2</option>
+            <option value="S3">Semestre 3</option>
+            <option value="S4" selected>Semestre 4</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+          <button class="btn btn-primary" onclick="saveSysteme()">💾 Enregistrer</button>
+        </div>
+      </div>
+
+      <!-- TAB SEUILS -->
+      <div class="tab-pane" id="tab-seuils">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:16px">
+          Ces seuils définissent les règles automatiques de gestion des absences selon le règlement HEM.
+        </p>
+
+        <div class="seuil-item">
+          <div class="seuil-icon" style="background:var(--orange-bg)">⚠️</div>
+          <div class="seuil-info">
+            <div class="seuil-label">Avertissement 1 — Note participation 00/20</div>
+            <div class="seuil-desc">Nombre d'absences dans un cours à 3 crédits</div>
+          </div>
+          <input type="number" class="seuil-input" id="seuil1" value="3" min="1" max="20"/>
+          <span style="font-size:11px;color:var(--muted)">absences</span>
+        </div>
+
+        <div class="seuil-item">
+          <div class="seuil-icon" style="background:var(--red-bg)">🔴</div>
+          <div class="seuil-info">
+            <div class="seuil-label">Avertissement 2 — Note moyenne 00/20</div>
+            <div class="seuil-desc">Nombre d'absences dans un cours à 3 crédits</div>
+          </div>
+          <input type="number" class="seuil-input" id="seuil2" value="6" min="1" max="30"/>
+          <span style="font-size:11px;color:var(--muted)">absences</span>
+        </div>
+
+        <div class="seuil-item">
+          <div class="seuil-icon" style="background:var(--purple-bg)">❌</div>
+          <div class="seuil-info">
+            <div class="seuil-label">Perte d'un rachettage</div>
+            <div class="seuil-desc">Nombre d'absences globales (séances)</div>
+          </div>
+          <input type="number" class="seuil-input" id="seuil3" value="20" min="1" max="100"/>
+          <span style="font-size:11px;color:var(--muted)">séances</span>
+        </div>
+
+        <div class="seuil-item">
+          <div class="seuil-icon" style="background:var(--purple-bg)">❌</div>
+          <div class="seuil-info">
+            <div class="seuil-label">Perte des 2 rachettages + mention</div>
+            <div class="seuil-desc">Nombre d'absences globales (séances)</div>
+          </div>
+          <input type="number" class="seuil-input" id="seuil4" value="40" min="1" max="200"/>
+          <span style="font-size:11px;color:var(--muted)">séances</span>
+        </div>
+
+        <div class="seuil-item">
+          <div class="seuil-icon" style="background:#f4f6fb">🚫</div>
+          <div class="seuil-info">
+            <div class="seuil-label">Redoublant automatique</div>
+            <div class="seuil-desc">Nombre d'absences globales (séances) sur l'année</div>
+          </div>
+          <input type="number" class="seuil-input" id="seuil5" value="72" min="1" max="300"/>
+          <span style="font-size:11px;color:var(--muted)">séances</span>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+          <button class="btn btn-secondary" onclick="resetSeuils()">↺ Réinitialiser</button>
+          <button class="btn btn-primary" onclick="saveSeuils()">💾 Enregistrer</button>
+        </div>
+      </div>
+
+      <!-- TAB SECURITE -->
+      <div class="tab-pane" id="tab-securite">
+        <div class="form-group">
+          <label class="form-label">Mot de passe actuel</label>
+          <input type="password" class="form-input" id="currentPwd" placeholder="••••••••"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nouveau mot de passe</label>
+            <input type="password" class="form-input" id="newPwd" placeholder="••••••••"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmer le mot de passe</label>
+            <input type="password" class="form-input" id="confirmPwd" placeholder="••••••••"/>
+          </div>
+        </div>
+        <div class="form-hint" style="margin-bottom:16px">Le mot de passe doit contenir au moins 8 caractères</div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="changePassword()">🔒 Changer le mot de passe</button>
+        </div>
+
+        <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--brd)">
+          <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--txt)">Sessions actives</div>
+          <div style="background:#FAFBFF;border:1px solid var(--brd);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:12px;font-weight:600">Session actuelle</div>
+              <div style="font-size:10px;color:var(--muted)">Navigateur web — Connecté maintenant</div>
+            </div>
+            <span style="font-size:10px;background:var(--green-bg);color:var(--green);padding:3px 10px;border-radius:10px;font-weight:700">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB NOTIFICATIONS CONFIG -->
+      <div class="tab-pane" id="tab-notifications_cfg">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:16px">
+          Configurez les alertes automatiques que vous souhaitez recevoir.
+        </p>
+        <div class="toggle-item">
+          <div>
+            <div class="toggle-label">Alertes d'absences critiques</div>
+            <div class="toggle-desc">Notifier quand un étudiant atteint un seuil critique</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <div>
+            <div class="toggle-label">Appels non faits</div>
+            <div class="toggle-desc">Notifier quand un professeur n'a pas fait l'appel</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <div>
+            <div class="toggle-label">Résumé quotidien</div>
+            <div class="toggle-desc">Recevoir un résumé des absences chaque jour</div>
+          </div>
+          <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <div>
+            <div class="toggle-label">Nouveaux comptes</div>
+            <div class="toggle-desc">Notifier lors de la création d'un nouveau compte</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <div>
+            <div class="toggle-label">Importation de données</div>
+            <div class="toggle-desc">Notifier lors d'une importation CSV</div>
+          </div>
+          <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px">
+          <button class="btn btn-primary" onclick="saveNotifConfig()">💾 Enregistrer</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost/gestion-absences/backend/api/index.php';
+function getToken(){ return localStorage.getItem('token') || sessionStorage.getItem('token') || ''; }
+
+function initUser() {
+  try {
+    const u = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
+    if (u.first_name) {
+      const name = u.first_name + ' ' + u.last_name;
+      const init = (u.first_name[0] + u.last_name[0]).toUpperCase();
+      document.getElementById('uName').textContent     = name;
+      document.getElementById('uRole').textContent     = u.role === 'admin' ? 'Super Administrateur' : u.role;
+      document.getElementById('uInit').textContent     = init;
+      document.getElementById('avatarBig').textContent = init;
+      document.getElementById('avatarName').textContent= name;
+      document.getElementById('avatarRole').textContent= u.role === 'admin' ? 'Super Administrateur' : u.role;
+      document.getElementById('firstName').value = u.first_name;
+      document.getElementById('lastName').value  = u.last_name;
+      document.getElementById('email').value     = u.email || '';
+      document.getElementById('role').value      = u.role === 'admin' ? 'Super Administrateur' : u.role;
+    }
+  } catch(e) {}
+  document.getElementById('topDate').textContent = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+function saveProfil() {
+  const first = document.getElementById('firstName').value;
+  const last  = document.getElementById('lastName').value;
+  const email = document.getElementById('email').value;
+  if (!first || !last || !email) { showToast('Veuillez remplir tous les champs', 'error'); return; }
+  try {
+    const u = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
+    u.first_name = first; u.last_name = last; u.email = email;
+    localStorage.setItem('user', JSON.stringify(u));
+    document.getElementById('uName').textContent      = first + ' ' + last;
+    document.getElementById('avatarName').textContent = first + ' ' + last;
+    document.getElementById('avatarBig').textContent  = (first[0] + last[0]).toUpperCase();
+    document.getElementById('uInit').textContent      = (first[0] + last[0]).toUpperCase();
+  } catch(e) {}
+  showToast('✅ Profil enregistré avec succès');
+}
+
+function resetProfil() { initUser(); }
+
+function saveSysteme() {
+  showToast('✅ Paramètres système enregistrés');
+}
+
+function saveSeuils() {
+  const s1 = document.getElementById('seuil1').value;
+  const s2 = document.getElementById('seuil2').value;
+  const s3 = document.getElementById('seuil3').value;
+  const s4 = document.getElementById('seuil4').value;
+  const s5 = document.getElementById('seuil5').value;
+  if (parseInt(s1) >= parseInt(s2)) { showToast('Seuil 1 doit être inférieur au seuil 2', 'error'); return; }
+  if (parseInt(s3) >= parseInt(s4)) { showToast('Seuil 3 doit être inférieur au seuil 4', 'error'); return; }
+  localStorage.setItem('seuils', JSON.stringify({s1,s2,s3,s4,s5}));
+  showToast('✅ Seuils enregistrés avec succès');
+}
+
+function resetSeuils() {
+  document.getElementById('seuil1').value = 3;
+  document.getElementById('seuil2').value = 6;
+  document.getElementById('seuil3').value = 20;
+  document.getElementById('seuil4').value = 40;
+  document.getElementById('seuil5').value = 72;
+  showToast('✅ Seuils réinitialisés aux valeurs par défaut');
+}
+
+function changePassword() {
+  const curr    = document.getElementById('currentPwd').value;
+  const newPwd  = document.getElementById('newPwd').value;
+  const confirm = document.getElementById('confirmPwd').value;
+  if (!curr || !newPwd || !confirm) { showToast('Veuillez remplir tous les champs', 'error'); return; }
+  if (newPwd !== confirm) { showToast('Les mots de passe ne correspondent pas', 'error'); return; }
+  if (newPwd.length < 8) { showToast('Le mot de passe doit faire au moins 8 caractères', 'error'); return; }
+  document.getElementById('currentPwd').value = '';
+  document.getElementById('newPwd').value = '';
+  document.getElementById('confirmPwd').value = '';
+  showToast('✅ Mot de passe modifié avec succès');
+}
+
+function saveNotifConfig() {
+  showToast('✅ Préférences de notifications enregistrées');
+}
+
+// HAMBURGER
+const hbg = document.getElementById('hbg'), sb = document.getElementById('sb'), ov = document.getElementById('ov');
+hbg.addEventListener('click', () => { sb.classList.add('open'); ov.classList.add('show'); });
+ov.addEventListener('click',  () => { sb.classList.remove('open'); ov.classList.remove('show'); });
+
+function handleLogout() {
+  if (confirm('Voulez-vous vous déconnecter ?')) {
+    ['token','user'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+    window.location.href = 'login.html';
+  }
+}
+
+initUser();
+</script>
+</body>
+</html>

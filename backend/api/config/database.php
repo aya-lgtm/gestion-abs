@@ -1,9 +1,9 @@
 <?php
 define('DB_HOST', '127.0.0.1');
-define('DB_PORT', '8889');
+define('DB_PORT', '3306');
 define('DB_NAME', 'gestion_absences');
 define('DB_USER', 'root');
-define('DB_PASS', 'root');
+define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 define('JWT_SECRET', 'hem_absences_secret_key_2024_change_me');
 define('JWT_EXPIRY', 86400);
